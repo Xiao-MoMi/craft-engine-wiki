@@ -908,6 +908,11 @@ const sidebars: SidebarsConfig = {
       items: [
         {
           type: 'doc',
+          id: "compatibility/bedrock",
+          label: '🪨 Bedrock Edition',
+        },
+        {
+          type: 'doc',
           id: "compatibility/datapack",
           label: '📦️ Datapack',
         },

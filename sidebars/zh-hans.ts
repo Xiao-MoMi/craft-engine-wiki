@@ -908,6 +908,11 @@ const sidebars: SidebarsConfig = {
       items: [
         {
           type: 'doc',
+          id: "compatibility/bedrock",
+          label: '🪨 基岩版',
+        },
+        {
+          type: 'doc',
           id: "compatibility/datapack",
           label: '📦️ 数据包',
         },
