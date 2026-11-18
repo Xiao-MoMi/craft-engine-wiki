@@ -18,7 +18,7 @@ We can combine them into a parameter tag format like `<arg:player.world.name>`. 
 
 Both `<arg:path>` and `<viewer_arg:path>` support chain arguments. The first segment is a context key, so the available roots depend on where the text is evaluated. For example, an item may be exposed as `item`, `item_in_hand`, `furniture_item`, `player.main_hand_item`, `player.off_hand_item`, or `entity.item`.
 
-If a value may be unavailable, provide a default with `<arg:path:default>`, such as `<arg:entity.item.id:none>`. A missing value without a default causes an error.
+If a path is unavailable, `<arg:path:default>` uses the default. Without a default, it returns an empty string.
 
 ## Objects
 
@@ -122,6 +122,17 @@ If a value may be unavailable, provide a default with `<arg:path:default>`, such
 | count               | int     | the count of the item                                |
 | is\_block\_item     | boolean | checks if the item is vanilla block item             |
 | random.\<id\>       | double  | the item's rolled random value (see `random_values`) |
+
+#### Item Data Paths
+
+Use `item.components.<component>.<path>` on **1.20.5+** and `item.nbt.<path>` on **versions below 1.20.5**. Use `.` for nested fields and `[0]` for the first list entry. If a component ID contains `:`, quote the whole path. An unsupported version or an out-of-range index uses the fallback.
+
+```text
+<arg:item.components.custom_data.soulbound>
+<arg:item.components.custom_data.test.list[0]>
+<arg:"item.components.minecraft:food.can_always_eat":false>
+<arg:item.nbt.CustomModelData:0>
+```
 
 ### random
 

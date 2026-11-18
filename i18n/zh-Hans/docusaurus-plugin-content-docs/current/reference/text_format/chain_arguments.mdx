@@ -18,7 +18,7 @@ id: chain_arguments
 
 `<arg:路径>` 和 `<viewer_arg:路径>` 都支持链式参数。第一段是上下文键，因此可用的根参数取决于文本的执行位置。例如，同一种物品对象可能以 `item`、`item_in_hand`、`furniture_item`、`player.main_hand_item`、`player.off_hand_item` 或 `entity.item` 提供。
 
-如果参数可能不存在，可以用 `<arg:路径:默认值>` 提供默认值，例如 `<arg:entity.item.id:none>`。参数不存在且未提供默认值时会报错。
+路径取不到值时，`<arg:路径:默认值>` 会返回默认值；未指定则返回空字符串。
 
 ## 对象
 
@@ -122,6 +122,17 @@ id: chain_arguments
 | count               | 整数  | 物品的数量         |
 | is\_block\_item     | 布尔  | 检查物品是否为原版方块物品 |
 | random.\<id\>       | 双精度小数 | 物品上已生成的随机值（见 `random_values`） |
+
+#### 物品数据路径
+
+**1.20.5 及以上**用 `item.components.<组件>.<路径>`，**低于 1.20.5** 用 `item.nbt.<路径>`。用 `.` 访问嵌套字段，`[0]` 读取列表第一项。组件 ID 含 `:` 时，给整条路径加引号。版本不支持或索引越界时使用默认值。
+
+```text
+<arg:item.components.custom_data.soulbound>
+<arg:item.components.custom_data.test.list[0]>
+<arg:"item.components.minecraft:food.can_always_eat":false>
+<arg:item.nbt.CustomModelData:0>
+```
 
 ### random
 
