@@ -214,6 +214,40 @@ sounds:
 ```
 :::
 
+### particle
+
+`settings.particle` adds custom effects for breaking, sprinting, mining, and landing. Omitting the setting or an individual trigger keeps the vanilla behavior for that trigger.
+
+Use an item ID to configure all four triggers as `minecraft:item`, each with its own defaults. The built-in table lamp uses the unlit item in both light states.
+
+```yaml
+settings:
+  particle: default:table_lamp
+```
+
+| Trigger | When it runs |
+| --- | --- |
+| `break` | The block is broken. |
+| `step` | A sprinting player steps on the block. |
+| `hit` | A player starts mining and continues mining at four-tick intervals. |
+| `fall` | A player or mob lands after a fall long enough to trigger vanilla landing dust. |
+
+Use a map to configure specific triggers or customize their parameters. This example adds effects for `break` and `hit`.
+
+```yaml
+settings:
+  particle:
+    break:
+      particle: minecraft:item
+      item: default:table_lamp
+    hit:
+      particle: minecraft:block
+      block_state: minecraft:oak_planks
+      speed: 0.015
+```
+
+Each entry accepts the common and type-specific options in [Particle Effects](../../reference/particle_effect.mdx).
+
 ### require_correct_tools
 
 Determines if correct tool is required for the drops (Default: false)

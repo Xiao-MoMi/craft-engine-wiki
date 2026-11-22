@@ -214,6 +214,40 @@ sounds:
 ```
 :::
 
+### 粒子效果
+
+`settings.particle` 为方块破坏、疾跑踩踏、挖掘和落地添加自定义粒子。省略整个配置或某个触发项时，对应场景保留原版表现。
+
+填写一个物品 ID，即可为四个触发项配置同一种 `minecraft:item` 粒子，各项使用自己的默认参数。内置台灯的亮灭状态都使用熄灭款物品。
+
+```yaml
+settings:
+  particle: default:table_lamp
+```
+
+| 触发项 | 触发时机 |
+| --- | --- |
+| `break` | 方块被破坏时。 |
+| `step` | 玩家疾跑踩到方块时。 |
+| `hit` | 玩家开始挖掘时，持续挖掘期间每 4 tick 触发一次。 |
+| `fall` | 玩家或生物落地且达到原版扬尘门槛时。 |
+
+也可以按触发项配置粒子类型和参数。以下示例只添加破坏和挖掘粒子。
+
+```yaml
+settings:
+  particle:
+    break:
+      particle: minecraft:item
+      item: default:table_lamp
+    hit:
+      particle: minecraft:block
+      block_state: minecraft:oak_planks
+      speed: 0.015
+```
+
+各项支持[粒子效果](../../reference/particle_effect.mdx)中的通用参数和类型专用参数。
+
 ### 需要合适挖掘工具
 
 决定了是否需要合适挖掘工具才能有效的挖掘这个方块（默认值：false）
