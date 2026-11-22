@@ -700,6 +700,11 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: 'doc',
+                  id: "configuration/furniture/behaviors/simple_particle_furniture",
+                  label: '✨ Simple Particle Furniture',
+                },
+                {
+                  type: 'doc',
                   id: "configuration/furniture/behaviors/simple_storage_furniture",
                   label: '📦 Simple Storage Furniture',
                 },

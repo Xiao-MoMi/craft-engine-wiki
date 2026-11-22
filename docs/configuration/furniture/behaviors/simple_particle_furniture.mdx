@@ -1,0 +1,35 @@
+---
+title: ✨ Simple Particle Furniture
+id: simple_particle_furniture
+---
+
+`simple_particle_furniture` spawns particles while furniture is loaded. Each entry uses the standard particle options. Its `x`, `y`, and `z` offsets are relative to the furniture origin and follow its rotation. See [Particle Effects](../../../reference/particle_effect.mdx) for the available options.
+
+## Default and per-variant particles
+
+Set `particles` on the behavior to define the default list. Under the behavior's `variants`, use furniture variant names as keys. An entry replaces the entire default list for that variant. Use `[]` to disable particles for a variant. Variants without an entry use `particles` when present.
+
+## Example
+
+Add this behavior to furniture with `lit` and `unlit` variants. The `lit` variant emits two flames with staggered starts. The `unlit` variant emits no particles. Other variants use the default flame.
+
+```yaml
+behavior:
+  type: simple_particle_furniture
+  tick_interval: 24
+  particles:
+    - particle: minecraft:flame
+      y: 0.7
+  variants:
+    lit:
+      - particle: minecraft:flame
+        x: -0.2
+        y: 0.8
+        tick_delay: 4
+      - particle: minecraft:flame
+        x: 0.2
+        y: 0.8
+        tick_delay: 12
+        tick_interval: 24~32
+    unlit: []
+```

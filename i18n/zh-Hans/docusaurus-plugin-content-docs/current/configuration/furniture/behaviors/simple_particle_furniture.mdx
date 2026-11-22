@@ -1,0 +1,35 @@
+---
+title: ✨ 简单粒子家具
+id: simple_particle_furniture
+---
+
+`simple_particle_furniture` 在家具加载期间定时播放粒子。每条粒子配置都使用通用粒子参数。`x`、`y`、`z` 是相对家具原点的偏移，会随家具朝向旋转。可用选项见[粒子效果](../../../reference/particle_effect.mdx)。
+
+## 默认粒子与变体覆盖
+
+行为下的 `particles` 定义默认粒子列表。行为下的 `variants` 以家具变体名称为键，每个条目会替换默认的整份列表。填写 `[]` 可关闭该变体的粒子。未单独配置的变体使用 `particles`，省略 `particles` 时则没有默认粒子。
+
+## 示例
+
+将此行为加入带有 `lit` 和 `unlit` 变体的家具。`lit` 播放两处火焰，起始时间错开。`unlit` 关闭粒子，其他变体使用默认火焰。
+
+```yaml
+behavior:
+  type: simple_particle_furniture
+  tick_interval: 24
+  particles:
+    - particle: minecraft:flame
+      y: 0.7
+  variants:
+    lit:
+      - particle: minecraft:flame
+        x: -0.2
+        y: 0.8
+        tick_delay: 4
+      - particle: minecraft:flame
+        x: 0.2
+        y: 0.8
+        tick_delay: 12
+        tick_interval: 24~32
+    unlit: []
+```
