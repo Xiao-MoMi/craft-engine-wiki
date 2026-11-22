@@ -32,6 +32,27 @@ items:
 
 In addition to the sections above, a handful of **root-level fields** live directly on the item: `custom_model_data`, `item_model`, `hand_animation_on_swap`, `oversized_in_gui`, and `swap_animation_scale`. Vanilla item IDs can also use `override_data` to change their default data. See [Item Models → Root Fields](./item/models.mdx#root-fields) and [Item Data → Override Vanilla Item Data](./item/data.mdx#-override-vanilla-item-data-1205) for details.
 
+## Aliases
+
+When renaming an item, list its old IDs under the optional top-level `alias` field:
+
+```yaml
+items:
+  my_pack:new_sword:
+    alias:
+      - my_pack:old_sword
+      - old_pack:sword
+    material: diamond_sword
+```
+
+Use full `namespace:path` IDs. Each alias resolves directly to the same item definition as the primary ID, whose `id()` remains `my_pack:new_sword`. Existing items carrying an old ID can find the new definition, and item definition lookups and item creation accept aliases. Newly created items use the primary ID. Alias lookups do not rewrite existing items' stored IDs or data; use the [item updater](./item/updater.mdx) when you also need to migrate item data.
+
+Aliases are collected during loading and merged into the item ID lookup table during post-processing. Item enumeration, counts, and command suggestions include only primary IDs. Aliases require full IDs; short-name lookups only support primary IDs.
+
+Existing entries take precedence. Conflicting aliases are silently ignored, and the first collected definition wins when multiple definitions claim the same alias. With parallel loading, that order is not guaranteed. Aliases point directly to definitions; alias chains are not supported.
+
+Item and furniture aliases are independent. If you rename both a furniture definition and its associated item, configure aliases on both. Blocks do not support this option. Keep aliases configured while old IDs may still exist in saved data.
+
 ## Sections to Configure
 
 <div style={{display: 'flex', flexWrap: 'wrap', margin: '-10px -10px 0 -10px'}}>

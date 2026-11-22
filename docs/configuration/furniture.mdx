@@ -30,6 +30,30 @@ furniture:
 
 Only one section is mandatory: **variants** — it tells the plugin what the furniture looks like and how it occupies space. Everything else is optional layering.
 
+## Aliases
+
+Use the optional top-level `alias` list to keep old furniture IDs working after a rename:
+
+```yaml
+furniture:
+  my_pack:new_chair:
+    alias:
+      - my_pack:old_chair
+      - old_pack:chair
+    variants:
+      ground:
+        elements:
+          - item: my_pack:chair_model
+        hitboxes:
+          - position: 0,0,0
+```
+
+Use full `namespace:path` IDs. Lookups by an alias return the same furniture definition as the primary ID, whose `id()` remains `my_pack:new_chair`. Saved furniture entities carrying an old ID resolve to the new definition when loaded. Newly placed furniture uses the primary ID. This does not scan or rewrite existing saves, migrate custom behavior data, or rename variants; existing data follows the normal loading and saving flow. Keep compatible variant names and keep aliases configured while old IDs may remain in saved data.
+
+Aliases are collected during loading and merged into the furniture ID lookup table during post-processing. Existing entries take precedence, and conflicts are silently ignored. When multiple definitions claim the same alias, the first collected definition wins; parallel loading does not guarantee that order. Aliases cannot form chains. Furniture enumeration, counts, and command suggestions include only primary IDs.
+
+Furniture and [item aliases](./item.mdx#aliases) are independent. Configure both if you rename a furniture definition and its associated item. Blocks do not support aliases.
+
 ## Sections to Configure
 
 <div style={{display: 'flex', flexWrap: 'wrap', margin: '-10px -10px 0 -10px'}}>

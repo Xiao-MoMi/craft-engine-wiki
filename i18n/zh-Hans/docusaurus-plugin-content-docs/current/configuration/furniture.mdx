@@ -29,6 +29,30 @@ furniture:                # 配置段    ——  可以写在 configuration 下�
 ```
 只有 `variants` 为必填项，其他部分均可按需添加。
 
+## 别名
+
+修改家具 ID 时，可以通过可选的顶层 `alias` 列表继续兼容旧 ID：
+
+```yaml
+furniture:
+  my_pack:new_chair:
+    alias:
+      - my_pack:old_chair
+      - old_pack:chair
+    variants:
+      ground:
+        elements:
+          - item: my_pack:chair_model
+        hitboxes:
+          - position: 0,0,0
+```
+
+请填写完整的 `namespace:path` ID。通过别名查询会返回主 ID 对应的同一个家具定义，其 `id()` 始终为 `my_pack:new_chair`。存储旧 ID 的家具实体在加载时可以找到新定义，新放置的家具使用主 ID。此功能不会扫描或改写已有存档，也不会迁移自定义行为数据或重命名变体；已有数据沿用正常的加载和保存流程。请保持变体名称兼容，并在存档中仍可能存在旧 ID 时保留别名配置。
+
+别名在加载时收集，在后处理阶段合并到家具 ID 查询表中。已有条目优先，冲突直接忽略，不输出警告。多个定义声明同一个别名时，保留最先收集到的定义；并行加载时不保证先后顺序。不支持别名链。家具枚举、数量统计和命令补全只包含主 ID。
+
+家具与[物品别名](./item.mdx#别名)相互独立。如果同时修改家具及其对应物品的 ID，需要分别配置。方块不支持别名。
+
 ## 可配置的部分
 
 <div style={{display: 'flex', flexWrap: 'wrap', margin: '-10px -10px 0 -10px'}}>

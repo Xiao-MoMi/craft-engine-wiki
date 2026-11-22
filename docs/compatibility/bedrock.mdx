@@ -2,17 +2,3 @@
 title: 🪨 Bedrock Edition
 id: bedrock
 ---
-
-## Animated textures stutter or freeze in 26.60
-
-If an item's fire or other animated texture stutters or stops while the game itself runs smoothly, the issue may be on the client. We reproduced this with the Little Dragon Sword on Windows Bedrock 26.60.
-
-The client has an internal switch called `mc-flipbook-blit-throttle`. It limits how often animated textures are written to the texture atlas—the shared image from which the game draws block textures. In our test, animation timing continued normally, but this switch caused the visible animation to stall.
-
-Temporarily disabling the switch restored normal playback. Enabling it again brought the stutter back. Rolling back CraftEngine and regenerating the resource pack did not resolve this case.
-
-### Can I turn it off?
-
-`mc-flipbook-blit-throttle` is an internal Bedrock client switch, not a CraftEngine or Geyser setting. We have only tested changing it temporarily in a running client; we have not verified a persistent setting that players can use.
-
-The **Texture Streaming** option in video settings is a separate feature. Turning it off did not fix this issue in our test.

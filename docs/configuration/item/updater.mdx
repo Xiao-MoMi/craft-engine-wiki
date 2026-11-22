@@ -66,11 +66,18 @@ data:
 
 ### transmute
 
-Replace the base material while preserving all components and NBT:
+Use an item ID to replace the base material while preserving the stack count, custom item ID, components, and NBT:
 
 ```yaml
 type: transmute
 material: stone_sword
+```
+
+You can also use a CraftEngine custom item ID:
+
+```yaml
+type: transmute
+material: my_pack:upgraded_sword
 ```
 
 ### reset
@@ -104,6 +111,6 @@ item:
     drop: false                 # Drop an item
     pick-up: false              # Pick up an item
     attack: false               # Attack with an item
+    join: -1                    # Delay in ticks after joining; -1 disables
+    quit: false                 # Update once when the player leaves
 ```
-
-Each trigger adds overhead — the plugin checks every affected item on every event. Enable sparingly.

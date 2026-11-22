@@ -66,11 +66,18 @@ data:
 
 ### transmute
 
-替换基础材质，保留所有组件和 NBT：
+使用物品 ID 替换基础材质，保留堆叠数量、自定义物品 ID、组件和 NBT：
 
 ```yaml
 type: transmute
 material: stone_sword
+```
+
+也可以填写 CraftEngine 自定义物品 ID：
+
+```yaml
+type: transmute
+material: my_pack:upgraded_sword
 ```
 
 ### reset
@@ -104,6 +111,6 @@ item:
     drop: false                 # 丢弃物品
     pick-up: false              # 拾取物品
     attack: false               # 攻击
+    join: -1                    # 加入后延迟的 tick 数；-1 关闭
+    quit: false                 # 玩家退出时更新一次
 ```
-
-每个触发器都会带来性能开销——插件需要在每次事件中检查所有受影响的物品。只开启必要的。

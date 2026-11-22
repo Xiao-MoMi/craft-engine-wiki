@@ -31,6 +31,27 @@ items:
 
 除了以上配置段，物品上还有几个**根级字段**：`custom_model_data`、`item_model`、`hand_animation_on_swap`、`oversized_in_gui`、`swap_animation_scale`。原版物品 ID 还可以使用 `override_data` 修改默认数据。详见[物品模型 → 根字段](./item/models.mdx#根字段)与[物品数据 → 覆写原版物品数据](./item/data.mdx#-覆写原版物品数据1205)。
 
+## 别名
+
+修改物品 ID 时，可以在可选的顶层 `alias` 字段中列出旧 ID：
+
+```yaml
+items:
+  my_pack:new_sword:
+    alias:
+      - my_pack:old_sword
+      - old_pack:sword
+    material: diamond_sword
+```
+
+请填写完整的 `namespace:path` ID。每个别名都直接指向主 ID 对应的同一个物品定义，其 `id()` 始终为 `my_pack:new_sword`。携带旧 ID 的已有物品可以找到新定义，物品定义查询和物品创建也支持使用别名。新创建的物品使用主 ID。通过别名查找不会改写已有物品存储的 ID 或数据；如果还需要迁移物品数据，请使用[物品更新器](./item/updater.mdx)。
+
+别名在加载时收集，在后处理阶段合并到物品 ID 查询表中。物品枚举、数量统计和命令补全只包含主 ID。别名需使用完整 ID 查询；省略命名空间的查询只支持主 ID。
+
+已有条目优先，冲突的别名直接忽略，不输出警告。多个定义声明同一个别名时，保留最先收集到的定义；并行加载时不保证先后顺序。别名直接指向定义，不支持别名链。
+
+物品与家具的别名相互独立。如果同时修改家具及其对应物品的 ID，需要在两侧分别配置别名。方块不支持此选项。只要存档中仍可能存在旧 ID，就应保留对应的别名配置。
+
 ## 配置段
 
 <div style={{display: 'flex', flexWrap: 'wrap', margin: '-10px -10px 0 -10px'}}>
