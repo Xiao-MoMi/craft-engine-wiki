@@ -3,6 +3,13 @@ title: 🪨 Bedrock Edition
 id: bedrock
 ---
 
+## Install the CraftEngine Geyser extension
+
+1. Open [CraftEngine Releases](https://github.com/Xiao-MoMi/craft-engine/releases) and find the newest release that includes the Geyser extension. Under **Assets**, download `craft-engine-geyser-extension-<version>.jar`.
+2. Place the JAR in the `extensions/` directory of the Geyser instance your Bedrock players connect to. For Geyser-Spigot, use `plugins/Geyser-Spigot/extensions/`. If Geyser runs on a proxy or as a standalone service, install the JAR there.
+3. Follow the steps below to generate `craftengine.cedata`. The example writes directly to a local Geyser-Spigot installation. For other setups, copy the generated file to `extensions/craftengine/data/` inside your Geyser instance’s data directory.
+4. Once both files are in place, restart the server, proxy, or standalone process that runs Geyser. Join with a Bedrock client and accept the resource pack.
+
 ## Enable Bedrock resource pack generation
 
 Requires a Minecraft Java Edition server running 1.21.4 or later. In `plugins/CraftEngine/config.yml`, uncomment the following step at the end of `resource-pack.workflows.default.steps`, at the same indentation as `zip`.

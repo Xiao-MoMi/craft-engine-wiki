@@ -3,6 +3,13 @@ title: 🪨 基岩版
 id: bedrock
 ---
 
+## 安装 CraftEngine 的 Geyser 扩展
+
+1. 打开 [CraftEngine 发布页](https://github.com/Xiao-MoMi/craft-engine/releases)，找到最近一次附带 Geyser 扩展的发布，在 **Assets** 中下载 `craft-engine-geyser-extension-<version>.jar`。
+2. 将 JAR 放进基岩版玩家实际连接的 Geyser 的 `extensions/` 目录。使用 Geyser-Spigot 时，路径为 `plugins/Geyser-Spigot/extensions/`。如果 Geyser 部署在代理端或独立运行，就把扩展装到对应的 Geyser 实例中。
+3. 按下节步骤生成 `craftengine.cedata`。示例配置会直接写入本机 Geyser-Spigot 的扩展数据目录。如果 Geyser 部署在其他位置，请将生成的文件复制到对应 Geyser 数据目录下的 `extensions/craftengine/data/`。
+4. 两个文件就位后，重启运行 Geyser 的服务端、代理端或独立进程。用基岩版客户端加入服务器，并接受资源包。
+
 ## 开启基岩版资源包生成
 
 需要 Minecraft Java 版服务端 1.21.4 或更高版本。在 `plugins/CraftEngine/config.yml` 的 `resource-pack.workflows.default.steps` 末尾，取消以下步骤的注释，使其与 `zip` 等步骤同级。
