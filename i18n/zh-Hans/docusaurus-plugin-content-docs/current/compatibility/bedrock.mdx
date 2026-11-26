@@ -2,3 +2,42 @@
 title: 🪨 基岩版
 id: bedrock
 ---
+
+## 开启基岩版资源包生成
+
+需要 Minecraft Java 版服务端 1.21.4 或更高版本。在 `plugins/CraftEngine/config.yml` 的 `resource-pack.workflows.default.steps` 末尾，取消以下步骤的注释，使其与 `zip` 等步骤同级。
+
+```yaml
+- type: generate_bedrock_pack
+  input: ./generated/resource_pack.zip
+  output: ../Geyser-Spigot/extensions/craftengine/data/craftengine.cedata
+  protection: false # 可选，启用需要付费版
+```
+
+运行 `/ce reload all`。默认工作流会将基岩版资源包和扩展数据一起写入 `plugins/Geyser-Spigot/extensions/craftengine/data/craftengine.cedata`。
+
+### 单独运行工作流
+
+如需按需生成，在同一配置文件的 `resource-pack.workflows` 下添加与 `default` 同级的 `bedrock` 工作流。
+
+```yaml
+resource-pack:
+  workflows:
+    bedrock:
+      steps:
+        - type: generate
+        - type: zip
+          path: ./generated/resource_pack.zip
+        - type: generate_bedrock_pack
+          input: ./generated/resource_pack.zip
+          output: ../Geyser-Spigot/extensions/craftengine/data/craftengine.cedata
+          protection: false # 可选，启用需要付费版
+```
+
+保存后运行 `/ce reload all` 加载配置，再运行 `/ce workflow bedrock` 生成。
+
+`input` 和 `output` 均为必填项。`input` 指向 Java 版资源包 ZIP，`output` 指向包含基岩版资源包和扩展数据的 `.cedata` 文件。可选参数 `protection` 默认为 `false`，启用保护需要付费版。
+
+## 已知问题
+
+如果挖掘自定义方块时进度显示异常，请等待 [Geyser PR #6883](https://github.com/GeyserMC/Geyser/pull/6883) 合并。

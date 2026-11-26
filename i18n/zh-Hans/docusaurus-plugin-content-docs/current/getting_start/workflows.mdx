@@ -198,6 +198,15 @@ path: ./generated/resource_pack.zip # 必填; 字符串; 输出文件路径
 protection: false # 可选; 布尔; 默认值: false; 保护功能需要付费版
 ```
 
+### 生成基岩版资源包
+
+```yaml
+- type: generate_bedrock_pack
+  input: ./generated/resource_pack.zip
+  output: ../Geyser-Spigot/extensions/craftengine/data/craftengine.cedata
+  protection: false # 可选，启用需要付费版
+```
+
 ### 上传
 
 将 ZIP 上传到指定包的托管。可以上传前面 `zip` 操作生成的文件，也可以上传已有 ZIP。

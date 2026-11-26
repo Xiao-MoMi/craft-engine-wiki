@@ -2,3 +2,42 @@
 title: 🪨 Bedrock Edition
 id: bedrock
 ---
+
+## Enable Bedrock resource pack generation
+
+Requires a Minecraft Java Edition server running 1.21.4 or later. In `plugins/CraftEngine/config.yml`, uncomment the following step at the end of `resource-pack.workflows.default.steps`, at the same indentation as `zip`.
+
+```yaml
+- type: generate_bedrock_pack
+  input: ./generated/resource_pack.zip
+  output: ../Geyser-Spigot/extensions/craftengine/data/craftengine.cedata
+  protection: false # Optional, requires Premium when enabled
+```
+
+Run `/ce reload all`. The default workflow writes the Bedrock resource pack and extension data together to `plugins/Geyser-Spigot/extensions/craftengine/data/craftengine.cedata`.
+
+### Run a dedicated workflow
+
+To generate the pack on demand, add a `bedrock` workflow alongside `default` under `resource-pack.workflows` in the same file.
+
+```yaml
+resource-pack:
+  workflows:
+    bedrock:
+      steps:
+        - type: generate
+        - type: zip
+          path: ./generated/resource_pack.zip
+        - type: generate_bedrock_pack
+          input: ./generated/resource_pack.zip
+          output: ../Geyser-Spigot/extensions/craftengine/data/craftengine.cedata
+          protection: false # Optional, requires Premium when enabled
+```
+
+Save the configuration, run `/ce reload all` to load it, then run `/ce workflow bedrock` to generate the pack.
+
+Both `input` and `output` are required. `input` points to the Java resource pack ZIP. `output` is the `.cedata` file containing the Bedrock pack and extension data. The optional `protection` flag defaults to `false` and requires Premium when enabled.
+
+## Known issues
+
+If the breaking progress for custom blocks displays incorrectly, please wait for [Geyser PR #6883](https://github.com/GeyserMC/Geyser/pull/6883) to be merged.

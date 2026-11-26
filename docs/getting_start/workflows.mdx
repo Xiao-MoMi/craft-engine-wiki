@@ -198,6 +198,15 @@ path: ./generated/resource_pack.zip # required; string; output file path
 protection: false # optional; boolean; default: false; protection requires Premium
 ```
 
+### generate_bedrock_pack
+
+```yaml
+- type: generate_bedrock_pack
+  input: ./generated/resource_pack.zip
+  output: ../Geyser-Spigot/extensions/craftengine/data/craftengine.cedata
+  protection: false # Optional, requires Premium when enabled
+```
+
 ### upload
 
 Upload a ZIP to the specified pack's host. The file can come from an earlier `zip` step or already exist on disk.
