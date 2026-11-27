@@ -233,6 +233,7 @@ Embedded textures are exported as PNGs alongside the model; textures referencing
 | generation | object | Auto-generate the model; requires `parent` and `textures` (mutually exclusive with `textures` list) |
 | blueprint | string | Blockbench `.bbmodel` source file — converted into the model JSON at pack generation (may also be set at the appearance level, as a sibling of `model`) |
 | x / y / z | integer | Rotation angle around axis, must be a multiple of 90 (`z` requires 1.21.11+) |
+| [`offset`](#model-offsets) | vector `[x, y, z]` | Fixed offset in model units (1 unit = 1/16 of a block). Accepts negative and fractional values. Defaults to `[0, 0, 0]`. |
 | uvlock | boolean | Lock texture direction, default `false` |
 | weight | integer | Only used in `models` lists; selection weight, default `1` |
 
@@ -284,6 +285,24 @@ model:
       all: "minecraft:block/custom/my_leaves"
 ```
 :::
+
+#### Model offsets
+
+Set `offset` under a single `model` to give it a fixed displacement. For random positions, repeat the same `path` in `models` and set `offset` alongside `weight` on the variants you want to shift. The reed below has a 60% chance to stay in its original position and a 20% chance each to shift 2 model units (1/8 of a block) along positive or negative X.
+
+```yaml
+state:
+  auto_state: sugar_cane
+  models:
+    - path: minecraft:block/custom/reed
+      weight: 3
+    - path: minecraft:block/custom/reed
+      weight: 1
+      offset: [2, 0, 0]
+    - path: minecraft:block/custom/reed
+      weight: 1
+      offset: [-2, 0, 0]
+```
 
 ### Entity Renderer
 

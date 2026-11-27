@@ -240,6 +240,7 @@ model:
 | generation         | 配置部分   | 自动生成模型，需指定 `parent` 和 `textures`（与 `textures` 列表冲突）              |
 | blueprint          | 字符串    | Blockbench `.bbmodel` 源文件，生成资源包时转换为模型 JSON（也可写在外观层级，与 `model` 同级） |
 | x、y、z          | 整数     | 绕轴旋转角度，必须为 90 的倍数（`z` 需要 1.21.11+）                               |
+| [`offset`](#模型偏移) | 三维向量 `[x, y, z]` | 固定偏移量，1 个模型单位等于 1/16 格。支持负数和小数，默认为 `[0, 0, 0]`。 |
 | uvlock             | 布尔     | 是否锁定纹理方向，默认为 `false`                                             |
 | weight             | 整数     | 仅在 `models` 列表中使用，被选用的权重，默认为 `1`                                 |
 
@@ -311,6 +312,24 @@ model:
       all: "minecraft:block/custom/my_leaves"
 ```
 :::
+
+#### 模型偏移
+
+在单个 `model` 下设置 `offset` 可以让模型固定偏移。要随机选择位置，可以在 `models` 中重复使用同一个 `path`，把 `offset` 与 `weight` 写在同一级。下面的芦苇有 60% 的概率保持原位，沿 X 轴正、负方向偏移的概率各为 20%，偏移距离均为 2 个模型单位（1/8 格）。
+
+```yaml
+state:
+  auto_state: sugar_cane
+  models:
+    - path: minecraft:block/custom/reed
+      weight: 3
+    - path: minecraft:block/custom/reed
+      weight: 1
+      offset: [2, 0, 0]
+    - path: minecraft:block/custom/reed
+      weight: 1
+      offset: [-2, 0, 0]
+```
 
 ### 实体渲染器
 
