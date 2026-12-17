@@ -444,11 +444,6 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   "type": "doc",
-                  "id": "configuration/block/behaviors/random_tick_sound_block",
-                  "label": "🔔 Random Tick Sound Block"
-                },
-                {
-                  "type": "doc",
                   "id": "configuration/block/behaviors/concrete_powder_block",
                   "label": "💦 Concrete Powder Block"
                 },
@@ -566,6 +561,11 @@ const sidebars: SidebarsConfig = {
                   "type": "doc",
                   "id": "configuration/block/behaviors/pressure_plate_block",
                   "label": "⬜️ Pressure Plate Block"
+                },
+                {
+                  "type": "doc",
+                  "id": "configuration/block/behaviors/random_tick_sound_block",
+                  "label": "🔔 Random Tick Sound Block"
                 },
                 {
                   "type": "doc",

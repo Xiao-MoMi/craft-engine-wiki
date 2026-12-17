@@ -1,0 +1,17 @@
+---
+title: 🔔 随机刻音效方块
+id: random_tick_sound_block
+---
+
+**随机刻音效方块**每次收到随机刻时，都会按 `chance` 指定的概率播放 `sound` 指定的音效。`chance` 的取值范围为 `0` 到 `1`，默认为 `1`，即每次都播放。
+
+## 示例
+
+```yaml
+blocks:
+  default:magma_plant:
+    behavior:
+      type: random_tick_sound_block
+      chance: 0.1                           # 每次收到随机刻时有 10% 的概率播放音效
+      sound: minecraft:block.lava.ambient   # 熔岩环境音
+```
