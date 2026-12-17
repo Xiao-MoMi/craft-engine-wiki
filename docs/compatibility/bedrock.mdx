@@ -45,6 +45,14 @@ Save the configuration, run `/ce reload all` to load it, then run `/ce workflow 
 
 Both `input` and `output` are required. `input` points to the Java resource pack ZIP. `output` is the `.cedata` file containing the Bedrock pack and extension data. The optional `protection` flag defaults to `false` and requires Premium when enabled.
 
+## Choosing an image render mode
+
+- **`glyph` (default)** works wherever you can use font characters. CraftEngine scales the image when generating the glyph if `height` differs from the original image height.
+- **`image`** preserves the original resolution. It works only in UI contexts that support standalone images, such as container titles and HUDs.
+- **`both`** generates a font glyph and a standalone image. Choose it when you need the same image in text and UI elements.
+
+See the [`bedrock.render_mode` configuration example](../configuration/image.mdx#bedrock-render-mode).
+
 ## Known issues
 
 If the breaking progress for custom blocks displays incorrectly, please wait for [Geyser PR #6883](https://github.com/GeyserMC/Geyser/pull/6883) to be merged.

@@ -45,6 +45,14 @@ resource-pack:
 
 `input` 和 `output` 均为必填项。`input` 指向 Java 版资源包 ZIP，`output` 指向包含基岩版资源包和扩展数据的 `.cedata` 文件。可选参数 `protection` 默认为 `false`，启用保护需要付费版。
 
+## 选择图片渲染模式
+
+- **`glyph`（默认）**：以字体字符渲染，适用范围广。当 `height` 与原图高度不一致时，生成字形时会缩放图片。
+- **`image`**：保留图片的原始分辨率，仅适用于支持独立图片的 UI 场景，如容器标题和 HUD。
+- **`both`**：同时生成字体字形和独立图片，适合同一张图片既用于文本又用于 UI 的情况。
+
+参见 [`bedrock.render_mode` 配置示例](../configuration/image.mdx#基岩版渲染模式)。
+
 ## 已知问题
 
 如果挖掘自定义方块时进度显示异常，请等待 [Geyser PR #6883](https://github.com/GeyserMC/Geyser/pull/6883) 合并。

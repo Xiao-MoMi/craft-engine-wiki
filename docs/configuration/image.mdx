@@ -59,11 +59,35 @@ images:
 | ascent | Defaults to `height - 1` | Baseline offset. Increasing this moves the image upward on screen. |
 | font | Defaults to `namespace:default` | Which font this image belongs to. |
 | char | Auto-assigned | The codepoint mapped to this image. |
+| `bedrock.render_mode` | Defaults to `glyph` | Controls which assets the Bedrock pack generates for this image. |
 
 :::caution
 - `height` must be **≥** `ascent`. This is enforced by Minecraft.
 - A single glyph must not exceed **256×256** pixels. This applies to each cell, not the whole PNG.
 :::
+
+### Bedrock render mode
+
+```yaml
+images:
+  my_pack:star:
+    height: 10
+    ascent: 9
+    font: my_pack:ui
+    file: my_pack:font/ui/star.png
+    bedrock:
+      render_mode: both
+```
+
+| Mode | Font glyph | Standalone UI image |
+|------|------------|---------------------|
+| `glyph` (default) | Yes | No |
+| `image` | No | Yes |
+| `both` | Yes | Yes |
+
+When generating a `glyph`, CraftEngine scales the image only if `height` differs from its actual pixel height. For sprite sheets, the comparison uses the height of one cell. For a 32-pixel-tall image, `height: 16` halves its size, `height: 32` preserves its original size, and `height: 64` doubles it.
+
+With `image`, text that relies on the font glyph can no longer display the picture. See [Choosing a render mode on Bedrock](../compatibility/bedrock.mdx#choosing-an-image-render-mode).
 
 ### Character Assignment
 

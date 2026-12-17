@@ -59,11 +59,35 @@ images:
 | ascent | 默认 `height - 1` | 基线偏移量。增大该值会让图片在屏幕上往上移。 |
 | font | 默认 `命名空间:default` | 图片所属的字体。 |
 | char | 自动分配 | 映射到此图片的码位。 |
+| `bedrock.render_mode` | 默认 `glyph` | 指定基岩版资源包为这张图片生成哪些资源。 |
 
 :::caution
 - `height` 必须 **≥** `ascent`，这是 Minecraft 的硬性限制。
 - 单个字形不得超过 **256×256** 像素。注意：这里指的是精灵图中的每一个格子，不是整张 PNG。
 :::
+
+### 基岩版渲染模式
+
+```yaml
+images:
+  my_pack:star:
+    height: 10
+    ascent: 9
+    font: my_pack:ui
+    file: my_pack:font/ui/star.png
+    bedrock:
+      render_mode: both
+```
+
+| 模式 | 生成字体字形 | 生成独立 UI 图片 |
+|------|------------|----------------|
+| `glyph`（默认） | 是 | 否 |
+| `image` | 否 | 是 |
+| `both` | 是 | 是 |
+
+生成 `glyph` 字形时，只有 `height` 与原图的实际像素高度不一致才会缩放。对于精灵图，比较的是单个格子的高度。以 32 像素高的图片为例，`height: 16` 会将图片缩小一半，`height: 32` 保持原始尺寸，`height: 64` 则会将图片放大一倍。
+
+选择 `image` 后，依赖字体字形的文本将无法显示这张图片。详见[基岩版各场景的模式选择](../compatibility/bedrock.mdx#选择图片渲染模式)。
 
 ### 字符的几种写法
 

@@ -1002,6 +1002,11 @@ const sidebars: SidebarsConfig = {
           id: "addon/craft_engine_client_mod",
           label: 'CraftEngine Client Mod',
         },
+        {
+          type: 'doc',
+          id: "addon/craft_engine_geyser_extension",
+          label: 'CraftEngine Geyser Extension',
+        },
       ]
     },
     {
