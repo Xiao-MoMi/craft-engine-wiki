@@ -274,6 +274,11 @@ function handleToolbarClick(e, sidebarRoot) {
 // Insert toolbar at the top of the sidebar card, before <nav class="menu">.
 function injectInto(sidebarRoot) {
   if (sidebarRoot.dataset.sbToolbarInjected) return;
+  // Custom dual-pane desktop sidebar renders its own native React rail controls.
+  if (sidebarRoot.querySelector('.ce-sidebar-shell')) {
+    sidebarRoot.dataset.sbToolbarInjected = '1';
+    return;
+  }
 
   const card = sidebarRoot.querySelector(':scope > div > div');
   const menu = sidebarRoot.querySelector(':scope > div > div > .menu');

@@ -80,7 +80,7 @@ const config: Config = {
         },
         blog: false,
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: ['./src/css/custom.css', './src/css/polish.css'],
         },
       } satisfies Preset.Options,
     ],

@@ -16,8 +16,8 @@
      深；暗色域叠白 → 卡片微提亮。light-dark() 依据 Infima 设的 color-scheme
      自动切换。比例刻意压低以还原原本“hover 几乎不变色”的克制观感。 */
   --url-card-background-color: var(--ifm-background-surface-color);
-  --url-card-border-color: var(--ifm-color-emphasis-300);
-  --url-card-box-shadow: var(--ifm-global-shadow-lw);
+  --url-card-border-color: var(--ce-border-subtle, var(--ifm-color-emphasis-300));
+  --url-card-box-shadow: var(--ce-shadow-card, var(--ifm-global-shadow-lw));
   --url-card-hover-background-color: color-mix(in srgb, var(--ifm-background-surface-color) 96%, light-dark(#000, #fff));
   --url-card-hover-box-shadow: var(--ifm-global-shadow-md);
   --url-card-title-color: var(--ifm-font-color-base);
@@ -31,12 +31,21 @@
 
 
 .cardWrapper {
-  margin: 10px; 
-  width: 300px;
+  margin: 10px;
+  flex: 0 1 calc(50% - 20px);
+  min-width: 260px;
+  width: min(340px, 100%);
   position: relative; /* 为伪元素定位提供上下文 */
   display: inline-block;
   overflow: hidden; /* 隐藏超出边框的伪元素部分 */
-  border-radius: 8px; /* 确保伪元素的圆角与卡片一致 */
+  border-radius: 12px; /* 确保伪元素的圆角与卡片一致 */
+}
+
+@media (max-width: 640px) {
+  .cardWrapper {
+    flex-basis: calc(100% - 20px);
+    width: calc(100% - 20px);
+  }
 }
 
 /* 伪元素用于创建环绕动画边框 */
@@ -73,7 +82,7 @@
   /* 使用定义的 CSS 变量 */
   background-color: var(--url-card-background-color);
   border: 1px solid var(--url-card-border-color); /* 默认的静态边框 */
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--url-card-box-shadow);
 
   /* 为所有变化的属性添加过渡，保持平滑 */

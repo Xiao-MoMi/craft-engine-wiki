@@ -1,0 +1,769 @@
+/* =========================================================================
+   CraftEngine Wiki — Modern Visual & Reading Comfort Polish
+   Layered cleanly after custom.css: preserves all 5 theme-color palettes,
+   all 4 eye-care tints, custom YAML tokens, floating sidebar rails, and
+   mobile layout while elevating typography, surfaces, spacing, and UI craft.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. Refined Surface, Ink & Semantic Design Tokens
+   ------------------------------------------------------------------------- */
+:root {
+  /* Calm, low-glare paper surface & ink ramp (light mode). */
+  --ifm-background-color: #fcfcfd;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-navbar-background-color: rgba(252, 252, 253, 0.88);
+  --ifm-navbar-height: 3.6rem;
+  --ifm-navbar-shadow: none;
+  --ifm-font-color-base: #1f2328;
+  --ifm-color-content-secondary: #59636e;
+  --ifm-heading-color: #111827;
+  --ifm-code-background: #f3f4f6;
+  --ifm-pre-padding: 0.95rem 1.15rem;
+
+  /* Typography & reading rhythm. */
+  --ifm-font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    sans-serif, 'Segoe UI Emoji';
+  --ifm-font-family-monospace: 'JetBrains Mono', 'Fira Code', 'Cascadia Code',
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ifm-line-height-base: 1.75;
+  --ifm-heading-font-weight: 700;
+  --ifm-h1-font-size: 2rem;
+  --ifm-h2-font-size: 1.42rem;
+  --ifm-h3-font-size: 1.15rem;
+  --ifm-h4-font-size: 1rem;
+  --ifm-paragraph-margin-bottom: 1.08rem;
+  --ifm-code-font-size: 90%;
+  --docusaurus-highlighted-code-line-bg: rgba(var(--ifm-color-primary-rgb), 0.085);
+
+  /* Balanced dual-pane sidebar width (54px rail + 258px scoped tree). */
+  --doc-sidebar-width: 312px;
+  --ifm-menu-link-padding-horizontal: 0.72rem;
+  --ifm-menu-link-padding-vertical: 0.36rem;
+
+  /* Dual-pane sidebar surface & tooltip tokens (light mode). */
+  --ce-sidebar-bg: #f8f9fb;
+  --ce-rail-bg: #f2f4f7;
+  --ce-tooltip-bg: #18181b;
+  --ce-tooltip-color: #fafafa;
+
+  /* Semantic tokens for borders, subtle fills, and clean elevation. */
+  --ce-border-subtle: rgba(15, 23, 42, 0.08);
+  --ce-border-default: rgba(15, 23, 42, 0.13);
+  --ce-surface-subtle: rgba(15, 23, 42, 0.028);
+  --ce-surface-hover: rgba(15, 23, 42, 0.055);
+  --ce-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.035),
+    0 4px 14px rgba(15, 23, 42, 0.045);
+  --ce-shadow-elevated: 0 10px 30px rgba(15, 23, 42, 0.1),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+  --ce-code-block-bg: #f6f8fa;
+
+  /* Local search dropdown tokens (@easyops-cn/docusaurus-search-local). */
+  --search-local-modal-background: #ffffff;
+  --search-local-modal-shadow: 0 14px 36px rgba(15, 23, 42, 0.12),
+    0 2px 8px rgba(15, 23, 42, 0.06),
+    0 0 0 1px var(--ce-border-default);
+  --search-local-hit-background: transparent;
+  --search-local-hit-shadow: none;
+  --search-local-hit-color: var(--ifm-font-color-base);
+  --search-local-highlight-color: var(--ifm-color-primary);
+  --search-local-muted-color: var(--ifm-color-content-secondary);
+  --search-local-hit-height: 50px;
+}
+
+[data-theme='dark'] {
+  /* Deep slate-zinc dark surface: calm contrast, reduced halation/glare. */
+  --ifm-background-color: #141519;
+  --ifm-background-surface-color: #1b1d23;
+  --ifm-navbar-background-color: rgba(20, 21, 25, 0.87);
+  --ifm-font-color-base: #e2e4ea;
+  --ifm-color-content-secondary: #98a0ae;
+  --ifm-heading-color: #f4f5f8;
+  --ifm-code-background: #20232b;
+  --docusaurus-highlighted-code-line-bg: rgba(var(--ifm-color-primary-rgb), 0.15);
+
+  --ce-border-subtle: rgba(255, 255, 255, 0.075);
+  --ce-border-default: rgba(255, 255, 255, 0.13);
+  --ce-surface-subtle: rgba(255, 255, 255, 0.032);
+  --ce-surface-hover: rgba(255, 255, 255, 0.065);
+  --ce-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25),
+    0 6px 18px rgba(0, 0, 0, 0.28);
+  --ce-shadow-elevated: 0 14px 36px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+  --ce-code-block-bg: #1a1d24;
+  --ce-sidebar-bg: #17181d;
+  --ce-rail-bg: #131419;
+  --ce-tooltip-bg: #f4f4f5;
+  --ce-tooltip-color: #18181b;
+
+  --search-local-modal-background: #1b1d23;
+  --search-local-modal-shadow: 0 16px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px var(--ce-border-default);
+  --search-local-hit-background: transparent;
+  --search-local-hit-shadow: none;
+  --search-local-hit-color: var(--ifm-font-color-base);
+  --search-local-muted-color: var(--ifm-color-content-secondary);
+}
+
+/* Harmonize frosted navbar, borders, sidebar, and search dropdown with eye-care modes. */
+html[data-eyecare='warm']:not([data-theme='dark']) {
+  --ifm-navbar-background-color: rgba(250, 244, 225, 0.9);
+  --ce-sidebar-bg: #f6efd8;
+  --ce-rail-bg: #efe6c7;
+  --ce-border-subtle: rgba(110, 82, 24, 0.12);
+  --ce-border-default: rgba(110, 82, 24, 0.18);
+  --ce-surface-subtle: rgba(110, 82, 24, 0.045);
+  --ce-surface-hover: rgba(110, 82, 24, 0.08);
+  --search-local-modal-background: #faf4e1;
+}
+
+html[data-eyecare='green']:not([data-theme='dark']) {
+  --ifm-navbar-background-color: rgba(238, 244, 228, 0.9);
+  --ce-sidebar-bg: #e7f0dc;
+  --ce-rail-bg: #dde9cf;
+  --ce-border-subtle: rgba(45, 92, 36, 0.12);
+  --ce-border-default: rgba(45, 92, 36, 0.18);
+  --ce-surface-subtle: rgba(45, 92, 36, 0.045);
+  --ce-surface-hover: rgba(45, 92, 36, 0.08);
+  --search-local-modal-background: #eef4e4;
+}
+
+html[data-eyecare='sepia']:not([data-theme='dark']) {
+  --ifm-navbar-background-color: rgba(244, 234, 212, 0.9);
+  --ce-sidebar-bg: #efe4ce;
+  --ce-rail-bg: #e7d8bc;
+  --ce-border-subtle: rgba(102, 74, 28, 0.13);
+  --ce-border-default: rgba(102, 74, 28, 0.2);
+  --ce-surface-subtle: rgba(102, 74, 28, 0.05);
+  --ce-surface-hover: rgba(102, 74, 28, 0.085);
+  --search-local-modal-background: #f4ead4;
+}
+
+html[data-eyecare='mist']:not([data-theme='dark']) {
+  --ifm-navbar-background-color: rgba(232, 240, 244, 0.9);
+  --ce-sidebar-bg: #e2ecf0;
+  --ce-rail-bg: #d7e4ea;
+  --ce-border-subtle: rgba(34, 76, 102, 0.12);
+  --ce-border-default: rgba(34, 76, 102, 0.18);
+  --ce-surface-subtle: rgba(34, 76, 102, 0.045);
+  --ce-surface-hover: rgba(34, 76, 102, 0.08);
+  --search-local-modal-background: #e8f0f4;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(var(--ifm-color-primary-rgb), 0.22);
+}
+
+/* -------------------------------------------------------------------------
+   2. Frosted Glass Navbar & Refined Search Experience
+   ------------------------------------------------------------------------- */
+.navbar {
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  border-bottom: 1px solid var(--ce-border-subtle);
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.navbar__title {
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  font-size: 0.98rem;
+}
+
+.navbar__logo {
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+/* Refined search input: opaque crisp surface so scrolled text never bleeds
+   through the frosted navbar, with a subtle hairline and soft focus ring. */
+.navbar__search-input {
+  height: 2.15rem;
+  border-radius: 10px !important;
+  border: 1px solid var(--ce-border-default) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--ifm-background-surface-color) 95%,
+    var(--ifm-font-color-base)
+  ) !important;
+  color: var(--ifm-font-color-base) !important;
+  font-size: 0.86rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.navbar__search-input:hover {
+  border-color: rgba(var(--ifm-color-primary-rgb), 0.4) !important;
+  background-color: var(--ifm-background-surface-color) !important;
+}
+
+.navbar__search-input:focus {
+  outline: none !important;
+  border-color: var(--ifm-color-primary) !important;
+  background-color: var(--ifm-background-surface-color) !important;
+  box-shadow: 0 0 0 3px rgba(var(--ifm-color-primary-rgb), 0.14);
+}
+
+/* Search dropdown panel polish. */
+.navbar .navbar__search [class*='dropdownMenu'] {
+  border-radius: 12px !important;
+  padding: 8px !important;
+  margin-top: 10px !important;
+}
+
+.navbar .navbar__search [class*='dropdownMenu'] [class*='suggestion'] {
+  border-radius: 8px !important;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.navbar .navbar__search [class*='dropdownMenu'] [class*='suggestion']:hover:not([class*='cursor']) {
+  background-color: var(--ce-surface-hover) !important;
+}
+
+/* Center the search dropdown underneath the centered desktop search bar. */
+@media (min-width: 997px) {
+  .navbar .navbar__search [class*='dropdownMenu'] {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+
+  /* Keep the right-side icon bounce lively yet composed. */
+  .navbar .navbar__items--right .navbar__link:hover,
+  .navbar .navbar__items--right button[class*='toggle']:hover,
+  .navbar .navbar__items--right .navbar__toggle:hover {
+    transform: scale(1.1) rotate(-3deg);
+  }
+}
+
+/* Clean dropdown menus (locale switcher, etc.). */
+.dropdown__menu {
+  border-radius: 10px;
+  border: 1px solid var(--ce-border-default);
+  background-color: var(--ifm-background-surface-color);
+  box-shadow: var(--ce-shadow-elevated);
+  padding: 0.35rem;
+}
+
+.dropdown__link {
+  border-radius: 6px;
+  font-size: 0.875rem;
+  padding: 0.38rem 0.65rem;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.dropdown__link:hover {
+  background-color: var(--ce-surface-hover);
+}
+
+.dropdown__link--active,
+.dropdown__link--active:hover {
+  background-color: rgba(var(--ifm-color-primary-rgb), 0.11);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------
+   3. Left Dual-Pane Sidebar Container Reset (Desktop)
+   Overrides custom.css's legacy floating card wrapper so our custom
+   DocSidebar/Desktop (.ce-sidebar-shell) renders flush, crisp, and lets
+   rail tooltips + palette popover float cleanly without clipping.
+   ------------------------------------------------------------------------- */
+@media (min-width: 997px) {
+  .theme-doc-sidebar-container {
+    border-right: none;
+    background-color: transparent;
+    clip-path: none;
+    overflow: visible;
+    z-index: 10;
+  }
+
+  .theme-doc-sidebar-container > div {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .theme-doc-sidebar-container > div > div.ce-sidebar-shell {
+    background-color: var(--ce-sidebar-bg);
+    border: none;
+    border-right: 1px solid var(--ce-border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    padding-top: var(--ifm-navbar-height);
+  }
+
+  [data-theme='dark'] .theme-doc-sidebar-container > div > div.ce-sidebar-shell {
+    border: none;
+    border-right: 1px solid var(--ce-border-subtle);
+    box-shadow: none;
+  }
+}
+
+.sb-toolbar {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--ce-border-subtle);
+}
+
+.sb-toolbar-btn {
+  border-radius: 7px;
+  color: var(--ifm-color-content-secondary);
+}
+
+.sb-toolbar-btn:hover {
+  background-color: var(--ce-surface-hover);
+  color: var(--ifm-color-primary);
+}
+
+.menu__link,
+.theme-doc-sidebar-item-link .menu__link,
+.theme-doc-sidebar-item-category .menu__link {
+  border-radius: 8px;
+  color: var(--ifm-color-content-secondary);
+  line-height: 1.42;
+}
+
+.menu__link:hover,
+.menu__caret:hover,
+.menu__list-item-collapsible:hover {
+  background-color: var(--ce-surface-hover);
+  color: var(--ifm-font-color-base);
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  background-color: rgba(var(--ifm-color-primary-rgb), 0.1);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.menu__link--active:not(.menu__link--sublist):hover {
+  background-color: rgba(var(--ifm-color-primary-rgb), 0.15);
+  color: var(--ifm-color-primary);
+}
+
+[data-theme='dark'] .menu__link--active:not(.menu__link--sublist) {
+  background-color: rgba(var(--ifm-color-primary-rgb), 0.15);
+}
+
+[data-theme='dark'] .menu__link--active:not(.menu__link--sublist):hover {
+  background-color: rgba(var(--ifm-color-primary-rgb), 0.21);
+}
+
+.menu__link--active.menu__link--sublist {
+  color: var(--ifm-font-color-base);
+  font-weight: 650;
+}
+
+.theme-color-popover {
+  border: 1px solid var(--ce-border-default);
+  border-radius: 12px;
+  box-shadow: var(--ce-shadow-elevated);
+}
+
+[data-theme='dark'] .theme-color-popover {
+  border-color: var(--ce-border-default);
+  box-shadow: var(--ce-shadow-elevated);
+}
+
+/* -------------------------------------------------------------------------
+   4. Right-Side Table of Contents (TOC)
+   ------------------------------------------------------------------------- */
+.theme-doc-toc-desktop {
+  top: calc(var(--ifm-navbar-height) + 1.25rem) !important;
+  max-height: calc(100vh - var(--ifm-navbar-height) - 2.5rem) !important;
+}
+
+.table-of-contents__left-border {
+  border-left: 1px solid var(--ce-border-subtle);
+}
+
+.table-of-contents {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  padding-left: 0.85rem;
+}
+
+.table-of-contents li {
+  margin: 0.42rem 0;
+}
+
+.table-of-contents__link {
+  color: var(--ifm-color-content-secondary);
+  transition: color 0.15s ease;
+}
+
+.table-of-contents__link:hover {
+  color: var(--ifm-font-color-base);
+}
+
+.table-of-contents__link--active,
+.table-of-contents__link--active:hover {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+
+.table-of-contents__link--active::before {
+  box-shadow: 0 0 0 2.5px rgba(var(--ifm-color-primary-rgb), 0.2);
+}
+
+/* Mobile collapsible TOC card. */
+.theme-doc-toc-mobile {
+  border: 1px solid var(--ce-border-subtle);
+  border-radius: 10px !important;
+  background-color: var(--ifm-background-surface-color) !important;
+  margin-bottom: 1.25rem !important;
+}
+
+/* -------------------------------------------------------------------------
+   5. Comfortable Reading Measure & Prose Typography
+   ------------------------------------------------------------------------- */
+@media (min-width: 997px) {
+  [class*='docItemContainer'] {
+    max-width: 52rem;
+    margin-inline: auto;
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  [class*='docItemContainer'] {
+    max-width: 54rem;
+    padding-inline: 1.25rem;
+  }
+}
+
+.theme-doc-markdown {
+  font-size: 0.975rem;
+  line-height: 1.78;
+  color: var(--ifm-font-color-base);
+}
+
+.theme-doc-markdown > header > h1 {
+  font-size: var(--ifm-h1-font-size);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin-bottom: 1.25rem;
+  color: var(--ifm-heading-color);
+}
+
+.theme-doc-markdown h2 {
+  font-size: var(--ifm-h2-font-size);
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+  color: var(--ifm-heading-color);
+  margin-top: 2.5rem;
+  margin-bottom: 0.95rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--ce-border-subtle);
+}
+
+/* If an h2 appears right after the title header, skip the top divider. */
+.theme-doc-markdown > header + h2 {
+  margin-top: 1.5rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.theme-doc-markdown h3 {
+  font-size: var(--ifm-h3-font-size);
+  font-weight: 640;
+  letter-spacing: -0.012em;
+  line-height: 1.38;
+  color: var(--ifm-heading-color);
+  margin-top: 1.85rem;
+  margin-bottom: 0.7rem;
+}
+
+.theme-doc-markdown h4 {
+  font-size: var(--ifm-h4-font-size);
+  font-weight: 620;
+  color: var(--ifm-heading-color);
+  margin-top: 1.45rem;
+  margin-bottom: 0.55rem;
+}
+
+.theme-doc-markdown .hash-link {
+  opacity: 0;
+  color: var(--ifm-color-content-secondary);
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+.theme-doc-markdown :is(h2, h3, h4, h5, h6):hover .hash-link,
+.theme-doc-markdown .hash-link:focus {
+  opacity: 0.85;
+  color: var(--ifm-color-primary);
+}
+
+/* Prose links: refined underline with offset; exclude custom cards & badges. */
+.theme-doc-markdown a:not([class]):not(.hash-link) {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--ifm-color-primary-rgb), 0.34);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.theme-doc-markdown a:not([class]):not(.hash-link):hover {
+  text-decoration-color: var(--ifm-color-primary);
+}
+
+.ce-highlight-badge a {
+  text-decoration: none !important;
+}
+
+.theme-doc-markdown ul,
+.theme-doc-markdown ol {
+  margin-bottom: 1.1rem;
+  padding-left: 1.45rem;
+}
+
+.theme-doc-markdown li + li {
+  margin-top: 0.35rem;
+}
+
+.theme-doc-markdown li::marker {
+  color: var(--ifm-color-content-secondary);
+}
+
+.theme-doc-markdown hr {
+  border: none;
+  height: 1px;
+  background-color: var(--ce-border-subtle);
+  margin: 2.1rem 0;
+}
+
+.theme-doc-markdown img {
+  border-radius: 10px;
+}
+
+/* -------------------------------------------------------------------------
+   6. Blockquotes, Tables, Code Blocks & Tabs
+   ------------------------------------------------------------------------- */
+
+/* Soft tinted callout-style blockquotes. */
+.theme-doc-markdown blockquote {
+  margin: 1.3rem 0;
+  padding: 0.85rem 1.15rem;
+  border-left: 3px solid var(--ifm-color-primary);
+  border-radius: 0 10px 10px 0;
+  background-color: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 4.5%,
+    var(--ifm-background-surface-color)
+  );
+  color: var(--ifm-font-color-base);
+  box-shadow: inset 0 0 0 1px var(--ce-border-subtle);
+}
+
+.theme-doc-markdown blockquote > :first-child {
+  margin-top: 0;
+}
+
+.theme-doc-markdown blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Clean modern tables: horizontal hairlines, soft header tint, no heavy grid. */
+.theme-doc-markdown table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin: 1.35rem 0;
+  font-size: 0.91rem;
+  line-height: 1.6;
+}
+
+.theme-doc-markdown table thead tr {
+  background-color: var(--ce-surface-subtle);
+  border-top: 1px solid var(--ce-border-subtle);
+  border-bottom: 1px solid var(--ce-border-default);
+}
+
+.theme-doc-markdown table tr {
+  background-color: transparent !important;
+  border-top: none;
+  border-bottom: 1px solid var(--ce-border-subtle);
+  transition: background-color 0.12s ease;
+}
+
+.theme-doc-markdown table tbody tr:hover {
+  background-color: var(--ce-surface-subtle) !important;
+}
+
+.theme-doc-markdown table th,
+.theme-doc-markdown table td {
+  border: none;
+  padding: 0.62rem 0.9rem;
+}
+
+.theme-doc-markdown table th {
+  font-weight: 640;
+  font-size: 0.84rem;
+  color: var(--ifm-heading-color);
+  letter-spacing: 0.01em;
+}
+
+/* Fenced code blocks: match AnnotatedYaml's elevated card polish. */
+.theme-code-block {
+  border-radius: 12px !important;
+  border: 1px solid var(--ce-border-subtle);
+  box-shadow: var(--ce-shadow-card) !important;
+  overflow: hidden;
+  margin-bottom: 1.35rem !important;
+}
+
+.theme-code-block [class*='codeBlockTitle'] {
+  background-color: var(--ce-surface-subtle);
+  border-bottom: 1px solid var(--ce-border-subtle);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ifm-color-content-secondary);
+  padding: 0.55rem 1rem;
+}
+
+.theme-code-block pre {
+  line-height: 1.65;
+}
+
+/* Harmonize dark-mode Prism code blocks with the slate-zinc page palette
+   (scoped to .theme-code-block so AnnotatedYaml keeps its transparent <pre>). */
+[data-theme='dark'] .theme-code-block pre {
+  background-color: var(--ce-code-block-bg) !important;
+}
+
+.theme-code-block [class*='copyButton'] {
+  border-radius: 7px;
+  border: 1px solid var(--ce-border-default);
+  background-color: var(--ifm-background-surface-color);
+  transition: opacity 0.18s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.theme-code-block [class*='copyButton']:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+/* Tabs (if used in docs). */
+.tabs {
+  border-bottom: 1px solid var(--ce-border-subtle);
+  gap: 0.25rem;
+}
+
+.tabs__item {
+  border-radius: 8px 8px 0 0;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 560;
+  color: var(--ifm-color-content-secondary);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.tabs__item:hover {
+  background-color: var(--ce-surface-subtle);
+  color: var(--ifm-font-color-base);
+}
+
+.tabs__item--active {
+  color: var(--ifm-color-primary);
+  border-bottom-color: var(--ifm-color-primary);
+}
+
+/* -------------------------------------------------------------------------
+   7. Breadcrumbs, Doc Footer & Prev/Next Pagination Cards
+   ------------------------------------------------------------------------- */
+.theme-doc-breadcrumbs {
+  margin-bottom: 0.85rem !important;
+}
+
+.breadcrumbs {
+  font-size: 0.82rem;
+}
+
+.breadcrumbs__link {
+  border-radius: 6px;
+  padding: 0.2rem 0.48rem;
+  color: var(--ifm-color-content-secondary);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.breadcrumbs__link:hover {
+  background-color: var(--ce-surface-hover);
+  color: var(--ifm-font-color-base);
+}
+
+.breadcrumbs__item--active .breadcrumbs__link {
+  background-color: rgba(var(--ifm-color-primary-rgb), 0.09);
+  color: var(--ifm-color-primary);
+  font-weight: 560;
+}
+
+.theme-doc-footer {
+  margin-top: 2.5rem !important;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ce-border-subtle);
+  font-size: 0.84rem;
+  color: var(--ifm-color-content-secondary);
+}
+
+.theme-edit-this-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ifm-color-content-secondary);
+  transition: color 0.15s ease;
+}
+
+.theme-edit-this-page:hover {
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+/* Prev / Next pagination cards: sleek Fumadocs-inspired cards. */
+.pagination-nav {
+  margin-top: 1.75rem !important;
+  gap: 0.9rem;
+}
+
+.pagination-nav__link {
+  border-radius: 12px;
+  border: 1px solid var(--ce-border-subtle);
+  background-color: var(--ifm-background-surface-color);
+  padding: 0.95rem 1.15rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease,
+    transform 0.18s ease, background-color 0.18s ease;
+}
+
+.pagination-nav__link:hover {
+  border-color: rgba(var(--ifm-color-primary-rgb), 0.45);
+  box-shadow: var(--ce-shadow-card);
+  transform: translateY(-1px);
+}
+
+.pagination-nav__sublabel {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ifm-color-content-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.pagination-nav__label {
+  font-size: 0.94rem;
+  font-weight: 640;
+  color: var(--ifm-heading-color);
+  transition: color 0.16s ease;
+}
+
+.pagination-nav__link:hover .pagination-nav__label {
+  color: var(--ifm-color-primary);
+}
