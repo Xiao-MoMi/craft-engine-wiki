@@ -1,0 +1,77 @@
+---
+title: 📋 告示牌方块
+id: sign_block
+---
+
+import Highlight from '@site/src/components/Highlight';
+
+<Highlight color="#3B6B60">**方块实体**</Highlight>
+
+`sign_block` 用于落地和贴墙的告示牌。放置后会打开原版编辑界面，先编辑正面。要修改另一面，站到那一侧再右键告示牌。正反面各保存四行文字，每行都是独立的文本组件。玩家改动的行会保存为纯文本，其他行保留已有的样式和翻译组件。
+
+`sign_block` 和[悬挂告示牌](hanging_sign_block.mdx)都会过滤控制字符和有效的 `§` 格式码。玩家输入的文字默认为黑色，输入 JSON 也会按原文显示。目前不支持染色、发光或涂蜡。
+
+## 属性
+
+| 属性名称 | 属性类型 | 是否必需 | 作用 |
+| --- | --- | --- | --- |
+| `rotation` | `int`（0–15） | 落地时必需 | 每档旋转 22.5°，0、4、8、12 分别朝南、西、北、东 |
+| `facing` | `horizontal_direction` | 贴墙时必需 | 指向牌面朝外的方向 |
+| `waterlogged` | `boolean` | 可选 | 标记方块是否含水，默认模板已包含此属性 |
+
+声明了 `facing` 的方块使用贴墙逻辑，检查牌子后方的支撑。落地告示牌使用 `rotation`，检查下方的支撑。失去支撑时，告示牌会脱落。
+
+## 文字位置
+
+`front_text_position` 和 `back_text_position` 分别指定正反面**四行文字区域的中心**。两个位置都以方块中心为原点，单位为格。按正面朝南时的 `X,Y,Z` 填写，X 正方向朝东，Y 朝上，Z 朝南。
+
+- **调整高度**时，增大 Y 会上移，减小 Y 会下移。要让两面的文字等高，请同时调整两个 Y 值。
+- **调整厚度**时，增大正面的 Z、减小背面的 Z，可以让文字远离牌身。贴墙牌的中心向墙偏移了 `7/16` 格，所以示例中两个 Z 值都是负数。
+- `text_scale` 控制两面的文字大小。填一个数可等比缩放，也可以填 `X,Y,Z` 分别调整各轴的缩放比例。
+
+这三个选项都可以省略。文字位置随 `rotation` 或 `facing` 一起旋转，背面的文字会自动再转 180°。只需为每面配置一次位置。
+
+## 棕榈木示例
+
+```yaml
+items:
+  default:palm_sign:
+    behavior:
+      - type: wall_block_item
+        block: default:palm_wall_sign
+      - type: block_item
+        block: default:palm_sign
+      - type: block_item
+        block: default:palm_wall_sign
+
+blocks:
+  default:palm_sign:
+    settings:
+      template: default:settings/sign
+      item: default:palm_sign
+    behavior:
+      type: sign_block
+      front_text_position: 0,0.333333,0.046667
+      back_text_position: 0,0.333333,-0.046667
+      text_scale: 0.416667
+    states:
+      template: default:block_state/sign
+      arguments:
+        sign_base_block: oak_sign
+        sign_item: default:palm_standing_sign
+
+  default:palm_wall_sign:
+    settings:
+      template: default:settings/sign
+      item: default:palm_sign
+    behavior:
+      type: sign_block
+      front_text_position: 0,0.020833,-0.390833
+      back_text_position: 0,0.020833,-0.484167
+      text_scale: 0.416667
+    states:
+      template: default:block_state/wall_sign
+      arguments:
+        sign_base_block: oak_wall_sign
+        sign_item: default:palm_wall_sign
+```

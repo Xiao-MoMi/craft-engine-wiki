@@ -1,0 +1,85 @@
+---
+title: 🔗 Hanging Sign Block
+id: hanging_sign_block
+---
+
+import Highlight from '@site/src/components/Highlight';
+
+<Highlight color="#3B6B60">**Block Entity**</Highlight>
+
+Use `hanging_sign_block` for signs suspended from above or supported by a horizontal bar. Placement opens the vanilla editor. Like [regular signs](sign_block.mdx), hanging signs store four text components per side. Editing one line leaves the other components intact. Stand on the side you want to edit and right-click the sign.
+
+## Properties
+
+| Property name | Property type | Required | Purpose |
+| --- | --- | --- | --- |
+| `rotation` | `int` (0–15) | Ceiling signs | Turns the board in 22.5° steps. |
+| `attached` | `boolean` | Ceiling signs | `false` uses two parallel chains. With `true`, the chains meet at a single point. |
+| `facing` | `horizontal_direction` | Wall hanging signs | Points out from the front of the board. The bar extends to the left and right. |
+| `waterlogged` | `boolean` | Optional | Tracks whether the block contains water. The default templates include it. |
+
+## Support and chaining
+
+- **Ceiling signs** need support above. Under a full bottom face, placement defaults to parallel chains and one of four cardinal directions. Sneak while placing to use a single attachment point and all 16 rotations.
+- **Wall hanging signs** use `facing`. At least one end of the bar needs a sturdy face or another wall hanging sign on the same axis. A south-facing sign checks the blocks to the east and west.
+- **To chain signs**, hold a hanging sign and right-click the underside of a custom ceiling sign. This tries to place another sign below it before opening the editor. To extend a row of custom wall hanging signs, right-click either end of the bar.
+
+## Text position
+
+`front_text_position` and `back_text_position` each set the center of a four-line text area in blocks. Measure from the block center with the front facing south. Both positions rotate with the board and the back text turns to face outwards. `text_scale` accepts one number or three scale factors in `X,Y,Z` order. See [Sign Block](sign_block.mdx#text-position) for the axis directions.
+
+To **lower the text by one font pixel**, subtract `0.025 × vertical scale` from Y on both sides. With the default vertical scale of `0.50625`, one pixel is `0.01265625` blocks. For example, lowering the text from `-0.195` by one pixel gives `-0.20765625`, the value used below.
+
+## Palm hanging sign example
+
+This excerpt from `default_assets/configuration/blocks/tree.yml` omits the item models and loot tables. All three hanging sign models in the default pack include chains. The ceiling template uses `sign_item` for parallel chains and `attached_sign_item` for diagonal chains that meet at the top. In the wall template, `sign_item` selects the model with a horizontal bar and two short chains.
+
+Wall hanging signs share the `default:block_state/wall_sign` template with regular wall signs. Set `sign_base_block` to the matching vanilla wall hanging sign, such as `oak_wall_hanging_sign`.
+
+```yaml
+items:
+  default:palm_hanging_sign:
+    behavior:
+      - type: wall_block_item
+        block: default:palm_wall_hanging_sign
+      - type: block_item
+        block: default:palm_hanging_sign
+      - type: block_item
+        block: default:palm_wall_hanging_sign
+
+blocks:
+  default:palm_hanging_sign:
+    settings:
+      template: default:settings/sign
+      arguments:
+        block_type: hanging_sign
+      item: default:palm_hanging_sign
+    behavior:
+      type: hanging_sign_block
+      front_text_position: 0,-0.20765625,0.073
+      back_text_position: 0,-0.20765625,-0.073
+      text_scale: 0.5625,0.50625,0.5625
+    states:
+      template: default:block_state/hanging_sign
+      arguments:
+        sign_base_block: oak_hanging_sign
+        sign_item: default:palm_ceiling_hanging_sign
+        attached_sign_item: default:palm_hanging_sign_attached
+
+  default:palm_wall_hanging_sign:
+    settings:
+      template: default:settings/sign
+      arguments:
+        block_type: hanging_sign
+      item: default:palm_hanging_sign
+    behavior:
+      type: hanging_sign_block
+      front_text_position: 0,-0.20765625,0.073
+      back_text_position: 0,-0.20765625,-0.073
+      text_scale: 0.5625,0.50625,0.5625
+    states:
+      template: default:block_state/wall_sign
+      arguments:
+        sign_base_block: oak_wall_hanging_sign
+        sign_item: default:palm_wall_hanging_sign
+```

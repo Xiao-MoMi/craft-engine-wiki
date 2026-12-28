@@ -524,6 +524,11 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   "type": "doc",
+                  "id": "configuration/block/behaviors/hanging_sign_block",
+                  "label": "🔗 Hanging Sign Block"
+                },
+                {
+                  "type": "doc",
                   "id": "configuration/block/behaviors/item_frame_block",
                   "label": "🖼️ Item Frame Block"
                 },
@@ -581,6 +586,16 @@ const sidebars: SidebarsConfig = {
                   "type": "doc",
                   "id": "configuration/block/behaviors/seat_block",
                   "label": "💺 Seat Block"
+                },
+                {
+                  "type": "doc",
+                  "id": "configuration/block/behaviors/shelf_block",
+                  "label": "🗃️ Shelf Block"
+                },
+                {
+                  "type": "doc",
+                  "id": "configuration/block/behaviors/sign_block",
+                  "label": "📋 Sign Block"
                 },
                 {
                   "type": "doc",

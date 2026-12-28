@@ -1,0 +1,85 @@
+---
+title: 🔗 悬挂告示牌方块
+id: hanging_sign_block
+---
+
+import Highlight from '@site/src/components/Highlight';
+
+<Highlight color="#3B6B60">**方块实体**</Highlight>
+
+`hanging_sign_block` 用于吊在方块下方或由横梁侧向支撑的告示牌。放置后会打开原版编辑界面。和[普通告示牌](sign_block.mdx)一样，正反面各保存四行文本组件。站在要编辑的一侧右键即可修改，未改动的行会保留原有组件。
+
+## 属性
+
+| 属性名称 | 属性类型 | 是否必需 | 作用 |
+| --- | --- | --- | --- |
+| `rotation` | `int`（0–15） | 吊挂时必需 | 决定牌面朝向，每档 22.5° |
+| `attached` | `boolean` | 吊挂时必需 | `false` 为平行双链，`true` 为顶部汇合的单点悬挂 |
+| `facing` | `horizontal_direction` | 侧挂时必需 | 决定牌面朝向，横梁向左右两侧延伸 |
+| `waterlogged` | `boolean` | 可选 | 标记方块是否含水，默认模板已包含此属性 |
+
+## 支撑与连挂
+
+- **吊挂**需要上方支撑。在完整的方块底面下放置时，默认使用平行双链，牌面朝向四个水平方向之一。潜行放置可切换为单点悬挂，保留 16 个旋转方向。
+- **侧挂**使用 `facing`。横梁左端或右端至少有一端需要连接到坚固的方块侧面或同轴的侧挂告示牌。例如，牌面朝南时会检查东、西两侧的支撑。
+- **连挂**时，手持悬挂告示牌右键自定义吊挂牌的底面，会优先尝试在下方放置另一块牌。要沿横梁延长一排侧挂牌，右键自定义侧挂牌的左端或右端。
+
+## 文字位置
+
+`front_text_position` 和 `back_text_position` 分别指定正反面四行文字区域的中心，单位为格。以方块中心为原点，按正面朝南时的坐标填写。两面的位置随牌身旋转，背面会自动转向。`text_scale` 可以填一个数或 `X,Y,Z` 三个缩放值。详见[告示牌的文字位置](sign_block.mdx#文字位置)。
+
+要将文字**下移一个字体像素**，从两面的 Y 值中减去 `0.025 × 纵向缩放值`。例如，默认纵向缩放为 `0.50625`，一个字体像素相当于 `0.01265625` 格。将 Y 从 `-0.195` 改为示例中的 `-0.20765625` 即可。
+
+## 棕榈木示例
+
+下面节选自 `default_assets/configuration/blocks/tree.yml`，省略了物品模型定义和掉落表。默认包的三种悬挂告示牌模型都自带吊链。吊挂模板用 `sign_item` 指定平行双链模型，用 `attached_sign_item` 指定顶部汇合的斜链模型。侧挂模板的 `sign_item` 指向带横梁和两条短链的模型。
+
+侧挂与普通贴墙告示牌共用 `default:block_state/wall_sign` 模板。侧挂时将 `sign_base_block` 设为对应的原版侧挂状态，例如 `oak_wall_hanging_sign`。
+
+```yaml
+items:
+  default:palm_hanging_sign:
+    behavior:
+      - type: wall_block_item
+        block: default:palm_wall_hanging_sign
+      - type: block_item
+        block: default:palm_hanging_sign
+      - type: block_item
+        block: default:palm_wall_hanging_sign
+
+blocks:
+  default:palm_hanging_sign:
+    settings:
+      template: default:settings/sign
+      arguments:
+        block_type: hanging_sign
+      item: default:palm_hanging_sign
+    behavior:
+      type: hanging_sign_block
+      front_text_position: 0,-0.20765625,0.073
+      back_text_position: 0,-0.20765625,-0.073
+      text_scale: 0.5625,0.50625,0.5625
+    states:
+      template: default:block_state/hanging_sign
+      arguments:
+        sign_base_block: oak_hanging_sign
+        sign_item: default:palm_ceiling_hanging_sign
+        attached_sign_item: default:palm_hanging_sign_attached
+
+  default:palm_wall_hanging_sign:
+    settings:
+      template: default:settings/sign
+      arguments:
+        block_type: hanging_sign
+      item: default:palm_hanging_sign
+    behavior:
+      type: hanging_sign_block
+      front_text_position: 0,-0.20765625,0.073
+      back_text_position: 0,-0.20765625,-0.073
+      text_scale: 0.5625,0.50625,0.5625
+    states:
+      template: default:block_state/wall_sign
+      arguments:
+        sign_base_block: oak_wall_hanging_sign
+        sign_item: default:palm_wall_hanging_sign
+```

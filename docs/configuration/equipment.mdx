@@ -4,7 +4,7 @@ id: equipment
 description: Create 2D and 3D armor, elytra and mob equipment in CraftEngine. Download Blockbench templates and examples, then configure layers, helmets and animated textures.
 ---
 
-import EquipmentTemplates, {ExampleModels, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
+import EquipmentTemplates, {ExamplePacks, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
 
 ## Introduction
 
@@ -17,7 +17,7 @@ For equipment layers, define the worn appearance under `equipments` and referenc
 | Wear a 3D hat or helmet on the head | 1.21.2 | [Vanilla item model](#vanilla-3d-helmets) |
 | Add 3D parts to armor, elytra or mob equipment | 1.21.6 | [`3d`](#core-shaders-for-other-3d-equipment) |
 
-These examples use a pack named `demo`. Run `/ce resource create demo` once to create it, then work inside `plugins/CraftEngine/resources/demo/`.
+For the examples you build by hand, run `/ce resource create demo` once and work in `plugins/CraftEngine/resources/demo/`. The [steampunk packs](#steampunk-example) are ready to install on their own.
 
 ## Component Based
 
@@ -144,48 +144,38 @@ Try the [steampunk example](#steampunk-example) or start a new model with the [r
 
 ![A full set of steampunk 3D armor on an armor stand](/img/3darmor.png)
 
-Download the armor and animated wings. Keep both filenames unchanged and put the models in `plugins/CraftEngine/resources/demo/blueprint/`. If the `blueprint` folder is missing, create it inside `demo` alongside `configuration`. The textures are embedded in the models.
+Download the four-piece armor set, the animated elytra or both. Place the ZIP files directly in `plugins/CraftEngine/resources/` **without extracting them**. Each pack includes its 3D model, 16×16 inventory icons and item configuration.
 
-<ExampleModels />
+<ExamplePacks />
 
-Save the following as `plugins/CraftEngine/resources/demo/configuration/steampunk.yml`. CraftEngine resolves `blueprint` relative to the pack's `blueprint/` folder. You can omit the extension, so `blueprint: armor/steel` points to `blueprint/armor/steel.bbmodel`.
+Run `/ce reload all`, accept the resource pack and open `/ce` to find the items. You can also get an item by ID.
 
-```yaml title="configuration/steampunk.yml"
+| Item | Command |
+| --- | --- |
+| Helmet | `/ce item get default:steampunk_helmet` |
+| Chestplate | `/ce item get default:steampunk_chestplate` |
+| Leggings | `/ce item get default:steampunk_leggings` |
+| Boots | `/ce item get default:steampunk_boots` |
+| Elytra | `/ce item get default:steampunk_elytra` |
+
+All four armor pieces share `default:steampunk_armor`. The elytra uses `default:steampunk_wings` in its own pack. The helmet excerpt below shows how `texture` sets the inventory icon and `asset_id` selects the worn model. CraftEngine resolves `blueprint: steampunk_armor` to `blueprint/steampunk_armor.bbmodel` inside the ZIP.
+
+```yaml title="configuration/steampunk_armor.yml"
 equipments:
-  demo:steampunk_armor:
+  default:steampunk_armor:
     type: 3d
     blueprint: steampunk_armor
     export_helmet_as_armor: true
-  demo:steampunk_wings:
-    type: 3d
-    blueprint: steampunk_wings
 
 items:
-  demo:steampunk_helmet:
+  default:steampunk_helmet:
     material: diamond_helmet
+    texture: default:item/steampunk_helmet
+    data:
+      item_name: '<!i><lang:item.default.steampunk_helmet>'
     settings:
       equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_chestplate:
-    material: diamond_chestplate
-    settings:
-      equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_leggings:
-    material: diamond_leggings
-    settings:
-      equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_boots:
-    material: diamond_boots
-    settings:
-      equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_elytra:
-    material: elytra
-    settings:
-      equipment:
-        asset_id: demo:steampunk_wings
+        asset_id: default:steampunk_armor
 ```
 
 With `export_helmet_as_armor: true`, the helmet uses `settings.equipment` like the other pieces and supports [distance-based fallback](item/settings.mdx#equipment_lod). A blueprint containing `humanoid_baby` always exports the helmet as armor.
@@ -193,9 +183,9 @@ With `export_helmet_as_armor: true`, the helmet uses `settings.equipment` like t
 By default, CraftEngine exports the helmet as a separate item model. If you switch the example to `export_helmet_as_armor: false`, replace the helmet entry under `items` with the following.
 
 ```yaml
-demo:steampunk_helmet:
+default:steampunk_helmet:
   material: diamond_helmet
-  item_model: demo:steampunk_armor_head_piece
+  item_model: default:steampunk_armor_head_piece
   data:
     equippable:
       slot: head

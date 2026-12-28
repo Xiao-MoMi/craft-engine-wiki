@@ -137,14 +137,14 @@ export function RubyTextureTree(): React.JSX.Element {
   );
 }
 
-const exampleModels: string[] = ['steampunk_armor.bbmodel', 'steampunk_wings.bbmodel'];
+const examplePacks: string[] = ['steampunk_armor.zip', 'steampunk_wings.zip'];
 
-export function ExampleModels(): React.JSX.Element {
+export function ExamplePacks(): React.JSX.Element {
   const base: string = useBaseUrl('/file/equipment/');
   return (
     <div className={styles.examplePack}>
       <div className={styles.examples}>
-        {exampleModels.map(filename => (
+        {examplePacks.map(filename => (
           <a key={filename} href={base + filename} download={filename}>
             <FiDownload aria-hidden="true" />
             {filename}
@@ -155,19 +155,7 @@ export function ExampleModels(): React.JSX.Element {
         title="plugins/CraftEngine"
         initialTreeData={[{
           id: 'resources', name: 'resources', isOpen: true,
-          children: [{
-            id: 'demo', name: 'demo', isOpen: true,
-            children: [
-              {
-                id: 'blueprint', name: 'blueprint', isOpen: true,
-                children: exampleModels.map(name => ({id: name, name})),
-              },
-              {
-                id: 'configuration', name: 'configuration', isOpen: true,
-                children: [{id: 'steampunk.yml', name: 'steampunk.yml'}],
-              },
-            ],
-          }],
+          children: examplePacks.map(name => ({id: name, name})),
         }]}
       />
     </div>

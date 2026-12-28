@@ -17,7 +17,7 @@ Open `plugins/CraftEngine/` and you'll see:
   initialTreeData={[
     { id: "generated", name: "generated", hoverText: "The compiled resource_pack.zip lands here", children: [] },
     { id: "libs", name: "libs", hoverText: "Runtime dependencies, loaded on demand — don't touch", children: [] },
-    { id: "resources", name: "resources", hoverText: "★ Your packs live here. Each subfolder is a pack.", children: [] },
+    { id: "resources", name: "resources", hoverText: "★ Place packs here as folders or ZIP files.", children: [] },
     { id: "translations", name: "translations", hoverText: "Multi-language messages for commands and warnings", children: [] },
     { id: "commands.yml", name: "commands.yml", isLeaf: true, hoverText: "Command state, permissions, and aliases. Requires restart." },
     { id: "config.yml", name: "config.yml", isLeaf: true, hoverText: "Main config: hosting, performance, feature toggles" },
@@ -30,7 +30,11 @@ The `resources/` folder is where everything you create lives.
 
 ## What's a "pack"
 
-In CraftEngine, your work is organized into **packs**. A pack is a folder under `resources/` containing:
+CraftEngine organizes custom content into **packs**. Place each pack in `plugins/CraftEngine/resources/` as a folder or a ZIP file.
+
+**Folders take precedence.** If both `tutorial/` and `tutorial.zip` exist in `resources/`, CraftEngine loads only `tutorial/`.
+
+A typical pack contains the following files and folders.
 
 - **`configuration/`** — your `.yml` config files. Items, blocks, furniture — all defined here
 - **`resourcepack/`** — model files (`.json`), texture files (`.png`), sound files (`.ogg`). Same structure as a vanilla Minecraft resource pack

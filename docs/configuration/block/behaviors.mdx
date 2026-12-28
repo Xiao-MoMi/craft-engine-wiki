@@ -11,6 +11,8 @@ Some behaviors rely on specific block properties to function. For example:
 
 - [Crop blocks](behaviors/crop_block.mdx) need an `age` property to track their growth stage
 - [Doors](behaviors/door_block.mdx) need a `hinge` property to decide which side the hinge sits on
+- [Signs](behaviors/sign_block.mdx) and [hanging signs](behaviors/hanging_sign_block.mdx) use `rotation` for freestanding or ceiling placement and `facing` for wall placement
+- [Shelves](behaviors/shelf_block.mdx) use `powered` and `side_chain` to determine which hotbar slots to swap
 
 Every behavior page that follows opens with a property table like the one below, listing the property names and types the behavior expects, and whether each one is required.
 

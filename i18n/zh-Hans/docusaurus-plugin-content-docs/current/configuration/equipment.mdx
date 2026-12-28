@@ -4,7 +4,7 @@ id: equipment
 description: 用 CraftEngine 制作 2D 盔甲、3D 盔甲、鞘翅和生物装备。下载 Blockbench 骨架模板和示例，配置装备层、头盔与贴图动画。
 ---
 
-import EquipmentTemplates, {ExampleModels, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
+import EquipmentTemplates, {ExamplePacks, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
 
 ## 简介
 
@@ -17,7 +17,7 @@ import EquipmentTemplates, {ExampleModels, RubyTextureTree} from '@site/src/comp
 | 将 3D 帽子或头盔直接戴在头上 | 1.21.2 | [原版物品模型](#原版-3d-头盔) |
 | 为整套盔甲、鞘翅或生物装备添加立体部件 | 1.21.6 | [`3d`](#用核心着色器制作其他-3d-装备) |
 
-以下示例使用 `demo` 包。首次使用时运行 `/ce resource create demo`，随后在 `plugins/CraftEngine/resources/demo/` 下操作。
+手动配置示例时，先运行 `/ce resource create demo` 创建 `demo` 包，随后在 `plugins/CraftEngine/resources/demo/` 下操作。[蒸汽朋克示例包](#蒸汽朋克示例)可以独立安装。
 
 ## 基于组件
 
@@ -144,48 +144,38 @@ items:
 
 ![盔甲架上的蒸汽朋克 3D 盔甲](/img/3darmor.png)
 
-下载盔甲和动态鞘翅，保留原文件名，将两个模型放进 `plugins/CraftEngine/resources/demo/blueprint/`。如果没有 `blueprint` 文件夹，就在 `demo` 下与 `configuration` 并列创建一个。贴图已嵌入模型。
+盔甲四件套和动态鞘翅可单独安装，也可同时使用。将下载的 ZIP 直接放入 `plugins/CraftEngine/resources/`，**无需解压**。每个包都包含对应的 3D 模型、16×16 物品栏图标和物品配置。
 
-<ExampleModels />
+<ExamplePacks />
 
-在 `plugins/CraftEngine/resources/demo/configuration/steampunk.yml` 中写入以下配置。`blueprint` 的值从包内的 `blueprint/` 目录算起，可以省略扩展名。例如 `blueprint: armor/steel` 对应 `blueprint/armor/steel.bbmodel`。
+运行 `/ce reload all`，在游戏中接受资源包后，打开 `/ce` 即可找到已安装的装备。也可以用命令直接获取物品。
 
-```yaml title="configuration/steampunk.yml"
+| 物品 | 获取命令 |
+| --- | --- |
+| 头盔 | `/ce item get default:steampunk_helmet` |
+| 胸甲 | `/ce item get default:steampunk_chestplate` |
+| 护腿 | `/ce item get default:steampunk_leggings` |
+| 靴子 | `/ce item get default:steampunk_boots` |
+| 鞘翅 | `/ce item get default:steampunk_elytra` |
+
+四件盔甲共用 `default:steampunk_armor`，鞘翅使用独立包内的 `default:steampunk_wings`。下面节选了盔甲包中的头盔配置。`texture` 指定物品栏图标，`asset_id` 指定穿戴外观，`blueprint: steampunk_armor` 对应包内的 `blueprint/steampunk_armor.bbmodel`。
+
+```yaml title="configuration/steampunk_armor.yml"
 equipments:
-  demo:steampunk_armor:
+  default:steampunk_armor:
     type: 3d
     blueprint: steampunk_armor
     export_helmet_as_armor: true
-  demo:steampunk_wings:
-    type: 3d
-    blueprint: steampunk_wings
 
 items:
-  demo:steampunk_helmet:
+  default:steampunk_helmet:
     material: diamond_helmet
+    texture: default:item/steampunk_helmet
+    data:
+      item_name: '<!i><lang:item.default.steampunk_helmet>'
     settings:
       equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_chestplate:
-    material: diamond_chestplate
-    settings:
-      equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_leggings:
-    material: diamond_leggings
-    settings:
-      equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_boots:
-    material: diamond_boots
-    settings:
-      equipment:
-        asset_id: demo:steampunk_armor
-  demo:steampunk_elytra:
-    material: elytra
-    settings:
-      equipment:
-        asset_id: demo:steampunk_wings
+        asset_id: default:steampunk_armor
 ```
 
 示例里的 `export_helmet_as_armor: true` 让头盔和其他三件盔甲一样使用 `settings.equipment`，支持[距离回退](item/settings.mdx#equipment_lod装备距离回退)。包含 `humanoid_baby` 的蓝图始终按盔甲导出头盔。
@@ -193,9 +183,9 @@ items:
 默认情况下，CraftEngine 将头盔单独导出为物品模型。若把上例改为 `export_helmet_as_armor: false`，将 `items` 下的头盔条目替换为下面的配置。
 
 ```yaml
-demo:steampunk_helmet:
+default:steampunk_helmet:
   material: diamond_helmet
-  item_model: demo:steampunk_armor_head_piece
+  item_model: default:steampunk_armor_head_piece
   data:
     equippable:
       slot: head

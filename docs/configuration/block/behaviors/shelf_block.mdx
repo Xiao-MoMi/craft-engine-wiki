@@ -1,0 +1,56 @@
+---
+title: 🗃️ Shelf Block
+id: shelf_block
+---
+
+import Highlight from '@site/src/components/Highlight';
+
+<Highlight color="#3B6B60">**Block Entity**</Highlight>
+
+`shelf_block` requires **Minecraft Java Edition 1.21.9 or later**. Each shelf has three slots. Its block entity saves the items in those slots and drops them when you break the shelf.
+
+## Properties
+
+| Property name | Property type | Required | Purpose |
+| --- | --- | --- | --- |
+| `facing` | `horizontal_direction` | Yes | Points out of the front of the shelf and determines slot order. |
+| `powered` | `boolean` | Yes | Switches interaction to a hotbar swap when powered. |
+| `side_chain` | `string` | Yes | Use `unconnected` for a single shelf. Connected shelves use `left`, `center`, or `right`. |
+| `waterlogged` | `boolean` | No | Tracks whether the block contains water. The default template includes it. |
+
+## Using a shelf
+
+**Without power**, right-click a slot on the front of the shelf with your main hand. Hold a stack to place it in an empty slot or use an empty hand to take a stack. If both contain items, the stacks swap places.
+
+**With power**, up to three custom shelves can connect side by side. Each shelf must be powered and face the same direction. Right-click the front of any shelf in the group to swap the entire row with the rightmost slots of your hotbar. The swap runs from left to right and includes empty slots.
+
+| Connected shelves | Hotbar slots |
+| --- | --- |
+| 1 | 7–9 |
+| 2 | 4–9 |
+| 3 | 1–9 |
+
+Place a comparator with its input against the back of the shelf to read which slots contain items. An occupied left slot adds 1, the middle adds 2, and the right adds 4, regardless of stack size. For example, filling just the left and right slots gives a signal strength of 5.
+
+Custom shelves cannot connect to vanilla shelves. Hoppers cannot insert or extract items.
+
+## Palm shelf example
+
+```yaml
+items:
+  default:palm_shelf:
+    behavior:
+      type: block_item
+      block:
+        behavior:
+          type: shelf_block
+        loot::template: default:loot_table/self
+        settings:
+          template: default:settings/shelf
+        states:
+          template: default:block_state/shelf
+          arguments:
+            shelf_base_block: oak_shelf
+            shelf_item: default:palm_shelf
+            shelf_scale: 1.005,1,0.992
+```

@@ -17,7 +17,7 @@ import Details from '@site/src/components/Details';
   initialTreeData={[
     { id: "generated", name: "generated", hoverText: "生成的 resource_pack.zip 放在这里", children: [] },
     { id: "libs", name: "libs", hoverText: "按需加载的运行时依赖，无需手动管理", children: [] },
-    { id: "resources", name: "resources", hoverText: "★ 所有自定义内容都放在这里，每个子文件夹对应一个包", children: [] },
+    { id: "resources", name: "resources", hoverText: "★ 在这里放置文件夹或 ZIP 格式的包", children: [] },
     { id: "translations", name: "translations", hoverText: "命令反馈与警告的多语言文本", children: [] },
     { id: "commands.yml", name: "commands.yml", isLeaf: true, hoverText: "命令的启用、权限、别名。改后需重启" },
     { id: "config.yml", name: "config.yml", isLeaf: true, hoverText: "主配置：托管方式、性能、功能开关" },
@@ -30,7 +30,11 @@ import Details from '@site/src/components/Details';
 
 ## 什么是“包”
 
-CraftEngine 以“包”为单位组织自定义内容。每个包对应 `resources/` 下的一个文件夹，其中包含：
+CraftEngine 以“包”为单位组织自定义内容。你可以将包的文件夹或 ZIP 文件直接放入 `plugins/CraftEngine/resources/`。
+
+**同名文件夹优先。** 例如，`resources/` 下同时存在 `tutorial/` 和 `tutorial.zip` 时，CraftEngine 只加载 `tutorial/`。
+
+一个包通常包含以下内容。
 
 - **`configuration/`** —— 放 `.yml` 配置文件。物品怎么定义、方块什么属性，全写在这里
 - **`resourcepack/`** —— 放模型文件（`.json`）、贴图文件（`.png`）、音效文件（`.ogg`）。结构和原版 Minecraft 资源包一样

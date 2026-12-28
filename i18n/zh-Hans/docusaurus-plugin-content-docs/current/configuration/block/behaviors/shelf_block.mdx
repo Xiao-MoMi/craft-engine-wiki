@@ -1,0 +1,56 @@
+---
+title: 🗃️ 展示架方块
+id: shelf_block
+---
+
+import Highlight from '@site/src/components/Highlight';
+
+<Highlight color="#3B6B60">**方块实体**</Highlight>
+
+`shelf_block` 适用于 **Minecraft Java 版 1.21.9 及以上版本**。每个展示架有左、中、右三个槽位，方块实体会保存其中的物品。破坏展示架时，存放的物品会一并掉落。
+
+## 属性
+
+| 属性名称 | 属性类型 | 是否必需 | 作用 |
+| --- | --- | --- | --- |
+| `facing` | `horizontal_direction` | 是 | 指向展示架正面，决定槽位的左右顺序 |
+| `powered` | `boolean` | 是 | 通电后改为与快捷栏交换物品 |
+| `side_chain` | `string` | 是 | 单独使用时为 `unconnected`，连排时为 `left`、`center` 或 `right` |
+| `waterlogged` | `boolean` | 否 | 标记方块是否含水，默认模板已包含此属性 |
+
+## 存取物品
+
+**未通电时**，用主手右键展示架正面的一个槽位。手持物品可以整组放入，空手可以取回整组。手里和槽内都有物品时，两组物品会互换。
+
+**通电时**，最多三个同向、横向相邻且各自通电的自定义展示架可以连成一排。右键其中任意一个的正面，整排槽位按从左到右的顺序与快捷栏右侧交换，空槽也参与交换。
+
+| 连在一起的展示架 | 交换的快捷栏槽位 |
+| --- | --- |
+| 1 个 | 第 7–9 格 |
+| 2 个 | 第 4–9 格 |
+| 3 个 | 第 1–9 格 |
+
+将比较器的输入端对准展示架背面，即可读取各个槽位的占用情况。左、中、右槽分别贡献 1、2、4 级信号，与物品数量无关。例如只有左槽和右槽有物品时，信号强度为 5。
+
+自定义展示架不能与原版展示架混连，也不支持漏斗自动存取。
+
+## 棕榈木示例
+
+```yaml
+items:
+  default:palm_shelf:
+    behavior:
+      type: block_item
+      block:
+        behavior:
+          type: shelf_block
+        loot::template: default:loot_table/self
+        settings:
+          template: default:settings/shelf
+        states:
+          template: default:block_state/shelf
+          arguments:
+            shelf_base_block: oak_shelf
+            shelf_item: default:palm_shelf
+            shelf_scale: 1.005,1,0.992
+```

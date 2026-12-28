@@ -409,103 +409,13 @@ const sidebars: SidebarsConfig = {
               items: [
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/attached_stem_block",
-                  label: '🍄 附着茎方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/bouncing_block",
-                  label: '⏏️ 弹跳方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/budding_block",
-                  label: '🌱 母岩方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/bush_block",
-                  label: '🪻 灌木方块',
-                },
-                {
-                  type: 'doc',
                   id: "configuration/block/behaviors/button_block",
                   label: '🔘 按钮方块',
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/change_over_time_block",
-                  label: '🔄 随时间更改方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/chime_block",
-                  label: '🔔 震响方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/concrete_powder_block",
-                  label: '💦 混凝土粉末方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/crop_block",
-                  label: '🌽 农作物方块',
-                },
-                {
-                  "type": "doc",
-                  "id": "configuration/block/behaviors/decay_block",
-                  "label": "🍂 衰变方块"
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/directional_attached_block",
-                  label: '➡️ 定向附着方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/display_item_block",
-                  label: '🖼️ 物品展示方块'
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/door_block",
-                  label: '🚪 门方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/double_high_block",
-                  label: '2️⃣ 双层方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/drawer_block",
-                  label: '🗄️ 抽屉方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/drop_experience_block",
-                  label: '💎 掉落经验方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/face_attached_horizontal_directional_block",
-                  label: '➡️ 水平面定向附着方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/falling_block",
-                  label: '🟨 可下落方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/fence_block",
-                  label: '🚧 栅栏方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/fence_gate_block",
-                  label: '🪵 栅栏门方块',
+                  id: "configuration/block/behaviors/surface_spreading_block",
+                  label: '🌿 表面扩散方块',
                 },
                 {
                   type: 'doc',
@@ -514,18 +424,13 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/hangable_block",
-                  label: '🚟 可悬挂方块',
+                  id: "configuration/block/behaviors/drawer_block",
+                  label: '🗄️ 抽屉方块',
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/hanging_block",
-                  label: '🚟 悬挂方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/item_frame_block",
-                  label: '🖼️ 物品展示框方块',
+                  id: "configuration/block/behaviors/vertical_crop_block",
+                  label: '🎍 垂直作物方块',
                 },
                 {
                   type: 'doc',
@@ -534,13 +439,13 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/leaves_block",
-                  label: '🍁 树叶方块',
+                  id: "configuration/block/behaviors/drop_experience_block",
+                  label: '💎 掉落经验方块',
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/liquid_flowable_block",
-                  label: '🪣 流体推动方块',
+                  id: "configuration/block/behaviors/directional_attached_block",
+                  label: '➡️ 定向附着方块',
                 },
                 {
                   type: 'doc',
@@ -549,53 +454,8 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/near_liquid_block",
-                  label: '🤽 邻液方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/on_liquid_block",
-                  label: '🌊 液面方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/pressure_plate_block",
-                  label: '⬜️ 压力板方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/random_tick_sound_block",
-                  label: '🔔 随机刻音效方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/sapling_block",
-                  label: '🌴 树苗方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/seagrass_like_block",
-                  label: '🪸 类海草方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/seat_block",
-                  label: '💺 座椅方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/simple_particle_block",
-                  label: '✨ 简单粒子方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/simple_storage_block",
-                  label: '📦 简单存储方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/slab_block",
-                  label: '➖️ 台阶方块',
+                  id: "configuration/block/behaviors/attached_stem_block",
+                  label: '🍄 附着茎方块',
                 },
                 {
                   type: 'doc',
@@ -604,23 +464,33 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/sofa_block",
-                  label: '🛋️ 沙发方块',
+                  id: "configuration/block/behaviors/sign_block",
+                  label: '📋 告示牌方块',
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/spreading_block",
-                  label: '👾 扩散方块',
+                  id: "configuration/block/behaviors/bush_block",
+                  label: '🪻 灌木方块',
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/stackable_block",
-                  label: '🥪 可堆叠方块',
+                  id: "configuration/block/behaviors/concrete_powder_block",
+                  label: '💦 混凝土粉末方块',
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/stairs_block",
-                  label: '🎢 楼梯方块',
+                  id: "configuration/block/behaviors/trapdoor_block",
+                  label: '🪟 活板门方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/simple_storage_block",
+                  label: '📦 简单存储方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/simple_particle_block",
+                  label: '✨ 简单粒子方块',
                 },
                 {
                   type: 'doc',
@@ -634,18 +504,8 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/sturdy_base_block",
-                  label: '🏗️ 稳固基底方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/surface_spreading_block",
-                  label: '🌿 表面扩散方块',
-                },
-                {
-                  type: 'doc',
-                  id: "configuration/block/behaviors/tint_source_block",
-                  label: '🎨 颜色提供器方块',
+                  id: "configuration/block/behaviors/stackable_block",
+                  label: '🥪 可堆叠方块',
                 },
                 {
                   type: 'doc',
@@ -654,18 +514,173 @@ const sidebars: SidebarsConfig = {
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/trapdoor_block",
-                  label: '🪟 活板门方块',
+                  id: "configuration/block/behaviors/falling_block",
+                  label: '🟨 可下落方块',
                 },
                 {
                   type: 'doc',
-                  id: "configuration/block/behaviors/vertical_crop_block",
-                  label: '🎍 垂直作物方块',
+                  id: "configuration/block/behaviors/hangable_block",
+                  label: '🚟 可悬挂方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/spreading_block",
+                  label: '👾 扩散方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/seagrass_like_block",
+                  label: '🪸 类海草方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/near_liquid_block",
+                  label: '🤽 邻液方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/liquid_flowable_block",
+                  label: '🪣 流体推动方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/stairs_block",
+                  label: '🎢 楼梯方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/door_block",
+                  label: '🚪 门方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/budding_block",
+                  label: '🌱 母岩方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/crop_block",
+                  label: '🌽 农作物方块',
                 },
                 {
                   type: 'doc',
                   id: "configuration/block/behaviors/wall_torch_particle_block",
                   label: '✨ 墙上火把粒子方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/sofa_block",
+                  label: '🛋️ 沙发方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/sapling_block",
+                  label: '🌴 树苗方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/leaves_block",
+                  label: '🍁 树叶方块',
+                },
+                {
+                  "type": "doc",
+                  "id": "configuration/block/behaviors/decay_block",
+                  "label": "🍂 衰变方块"
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/double_high_block",
+                  label: '2️⃣ 双层方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/face_attached_horizontal_directional_block",
+                  label: '➡️ 水平面定向附着方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/random_tick_sound_block",
+                  label: '🔔 随机刻音效方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/change_over_time_block",
+                  label: '🔄 随时间更改方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/slab_block",
+                  label: '➖️ 台阶方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/bouncing_block",
+                  label: '⏏️ 弹跳方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/sturdy_base_block",
+                  label: '🏗️ 稳固基底方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/display_item_block",
+                  label: '🖼️ 物品展示方块'
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/item_frame_block",
+                  label: '🖼️ 物品展示框方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/hanging_block",
+                  label: '🚟 悬挂方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/hanging_sign_block",
+                  label: '🔗 悬挂告示牌方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/pressure_plate_block",
+                  label: '⬜️ 压力板方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/tint_source_block",
+                  label: '🎨 颜色提供器方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/on_liquid_block",
+                  label: '🌊 液面方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/fence_block",
+                  label: '🚧 栅栏方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/fence_gate_block",
+                  label: '🪵 栅栏门方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/shelf_block",
+                  label: '🗃️ 展示架方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/chime_block",
+                  label: '🔔 震响方块',
+                },
+                {
+                  type: 'doc',
+                  id: "configuration/block/behaviors/seat_block",
+                  label: '💺 座椅方块',
                 },
               ]
             },

@@ -1,0 +1,77 @@
+---
+title: 📋 Sign Block
+id: sign_block
+---
+
+import Highlight from '@site/src/components/Highlight';
+
+<Highlight color="#3B6B60">**Block Entity**</Highlight>
+
+Use `sign_block` for standing and wall signs. Placing a sign opens the vanilla editor for the front. To edit the other side, stand on that side and right-click the sign. Each side stores four text components, one per line. Editing a line replaces it with plain text. Other lines keep their styling and translations.
+
+Both this behavior and [Hanging Sign Block](hanging_sign_block.mdx) strip control characters and valid `§` formatting codes. Player input appears in black by default. The editor treats JSON as literal text. Dye, glow ink and wax are currently unsupported.
+
+## Properties
+
+| Property name | Property type | Required | Purpose |
+| --- | --- | --- | --- |
+| `rotation` | `int` (0–15) | Standing signs | Each step turns the sign 22.5°. Values 0, 4, 8 and 12 face south, west, north and east respectively. |
+| `facing` | `horizontal_direction` | Wall signs | Points out from the front of the board. |
+| `waterlogged` | `boolean` | Optional | Tracks whether the block contains water. The default templates include it. |
+
+A block with `facing` behaves as a wall sign and checks for support behind the board. A standing sign uses `rotation` and checks the block below. The sign breaks if it loses its support.
+
+## Text position
+
+`front_text_position` and `back_text_position` each set the **center of the four-line text area** on one side. Both use the block center as the origin. Enter `X,Y,Z` in blocks with the front facing south. Positive X points east, positive Y up and positive Z south.
+
+- To **raise or lower the text**, increase or decrease Y. Change both Y values to keep the two sides level.
+- For a **thicker board**, increase the front Z and decrease the back Z to move the text outwards. The wall sign sits `7/16` of a block closer to the wall, so both Z values in the example are negative.
+- `text_scale` sets the size on both sides. Use one number for uniform scaling or `X,Y,Z` to scale each axis independently.
+
+All three settings are optional. Both positions rotate with `rotation` or `facing`. The back text turns an extra 180° automatically, so you only need one position per side.
+
+## Palm sign example
+
+```yaml
+items:
+  default:palm_sign:
+    behavior:
+      - type: wall_block_item
+        block: default:palm_wall_sign
+      - type: block_item
+        block: default:palm_sign
+      - type: block_item
+        block: default:palm_wall_sign
+
+blocks:
+  default:palm_sign:
+    settings:
+      template: default:settings/sign
+      item: default:palm_sign
+    behavior:
+      type: sign_block
+      front_text_position: 0,0.333333,0.046667
+      back_text_position: 0,0.333333,-0.046667
+      text_scale: 0.416667
+    states:
+      template: default:block_state/sign
+      arguments:
+        sign_base_block: oak_sign
+        sign_item: default:palm_standing_sign
+
+  default:palm_wall_sign:
+    settings:
+      template: default:settings/sign
+      item: default:palm_sign
+    behavior:
+      type: sign_block
+      front_text_position: 0,0.020833,-0.390833
+      back_text_position: 0,0.020833,-0.484167
+      text_scale: 0.416667
+    states:
+      template: default:block_state/wall_sign
+      arguments:
+        sign_base_block: oak_wall_sign
+        sign_item: default:palm_wall_sign
+```
