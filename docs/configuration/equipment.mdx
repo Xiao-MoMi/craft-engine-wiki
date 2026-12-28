@@ -1,185 +1,239 @@
 ---
 title: ⚔️ Equipment
 id: equipment
+description: Create 2D and 3D armor, elytra and mob equipment in CraftEngine. Download Blockbench templates and examples, then configure layers, helmets and animated textures.
 ---
 
-import Highlight from '@site/src/components/Highlight';
-import Details from '@site/src/components/Details';
+import EquipmentTemplates, {ExampleModels, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
 
 ## Introduction
 
-<div style={{textAlign: 'center'}}>
-  <img src={require('/img/equipment_1.png').default} alt="" />
-</div>
+For equipment layers, define the worn appearance under `equipments` and reference it from the item's [`settings.equipment.asset_id`](item/settings.mdx#equipment). All four pieces of an armor set can share one equipment ID. The [item model](../getting_start/item_models.mdx) controls the inventory icon separately.
 
-CraftEngine offers two ways to create custom equipment. One method is based on **Trim** (for 1.20 and above), and the other uses the **Equippable Component** (for 1.21.2 and above).
+| Goal | Minimum version | Method |
+| --- | --- | --- |
+| Replace the worn texture while keeping the vanilla shape and trim support | 1.21.2 | [`component`](#component-based) |
+| Customize humanoid armor on 1.20 through 1.21.1 using the trim slot | 1.20 | [`trim`](#trim-based) |
+| Wear a 3D hat or helmet on the head | 1.21.2 | [Vanilla item model](#vanilla-3d-helmets) |
+| Add 3D parts to armor, elytra or mob equipment | 1.21.6 | [`3d`](#core-shaders-for-other-3d-equipment) |
 
-:::warning
-
-**Applying Equipment to Items:**
-
-To apply these equipments to your armor items, go to **[equipment settings](item/settings.mdx#equipment)**.
-
-:::
-
-:::tip
-**Regarding 3D Helmets:**
-
-The creation method for 3D helmets is completely unrelated to **equipment.** Since many users have encountered difficulties when creating 3D helmets, I'm here to explain the correct way to create them and clarify some potential misconceptions you may have.
-
-<Details summary="3D Helmet">
-  Armor items inherently come with an `equippable` component, which includes an option called `asset_id`. When this option is specified, Minecraft uses a **armor renderer** to display the designated armor texture. This means that even if you assign a custom 3D item model to a diamond helmet-based item, it will still be rendered using the default **armor renderer** when worn by a player.
-
-  ![](/img/3d_helmet_1.png)
-
-  To fix this, you must disable the armor renderer and allow the helmet to use the default renderer instead.
-
-  ### Solution 1 (For 1.21.2+):
-
-  Override the `equippable` component and remove the `asset_id` option. Here’s an example:
-
-  ```yaml
-  items:
-    default:my_3d_helmet:
-      material: diamond_helmet
-      data:
-        equippable:
-          slot: head
-  ```
-
-  ### Solution 2 (For 1.20+):
-
-  Use `client_bound_material` to modify how the helmet renders on the client side without affecting its server-side functionality. Here’s an example:
-
-  ```yaml
-  items:
-    default:my_3d_helmet:
-      material: diamond_helmet
-      client_bound_material: paper
-  ```
-
-  ![](/img/3d_helmet_2.png)
-
-</Details>
-
-:::
+These examples use a pack named `demo`. Run `/ce resource create demo` once to create it, then work inside `plugins/CraftEngine/resources/demo/`.
 
 ## Component Based
-<Highlight color="#0d9622ff">**1.21.2+**</Highlight><Highlight color="#0d9622ff">**Recommended**</Highlight>
 
-```yaml
+For regular 2D equipment on **1.21.2+**, use `component`. Humanoid armor uses two textures. The helmet, chestplate and boots share `humanoid`, while leggings use `humanoid_leggings`.
+
+![Topaz armor on an armor stand](/img/equipment_1.png)
+
+For this ruby set, prepare two PNGs using the vanilla armor UV layouts. Put them in the `demo` pack.
+
+<RubyTextureTree />
+
+Start each texture reference with `demo:` and write the full path relative to `textures/` without the `.png` extension.
+
+```yaml title="configuration/ruby.yml"
 equipments:
-  # the equipment asset id
-  default:topaz:
+  demo:ruby:
     type: component
-    humanoid: "minecraft:entity/equipment/humanoid/topaz"
-    humanoid_leggings: "minecraft:entity/equipment/humanoid_leggings/topaz"
-    # Add more layer types based on your needs
-    happy_ghast_body: "minecraft:entity/equipment/happy_ghast_body/topaz"
+    humanoid: demo:entity/equipment/humanoid/ruby
+    humanoid_leggings: demo:entity/equipment/humanoid_leggings/ruby
+
+items:
+  demo:ruby_chestplate:
+    material: diamond_chestplate
+    settings:
+      equipment:
+        asset_id: demo:ruby
+  demo:ruby_leggings:
+    material: diamond_leggings
+    settings:
+      equipment:
+        asset_id: demo:ruby
 ```
 
-**Supported layer types:**
+Run `/ce reload all`, apply the pack and use `/ce item get demo:ruby_leggings` to check the leggings texture.
 
-* humanoid
-* humanoid_leggings
-* wings
-* wolf_body
-* horse_body
-* llama_body
-* pig_saddle
-* strider_saddle
-* camel_saddle
-* horse_saddle
-* donkey_saddle
-* mule_saddle
-* skeleton_horse_saddle
-* zombie_horse_saddle
-* happy_ghast_body
-* camel_husk_saddle
-* nautilus_body
+### Layering and dyeing
 
-:::tip
-
-You can also set it up as a configuration section like this for some extra options
+Replace `humanoid` above with the following list to draw a fixed-color border over a dyeable base. Put `ruby_base.png` and `ruby_border.png` in the `humanoid/` folder above. Leave the center of the border texture transparent.
 
 ```yaml
-equipments:
-  default:topaz:
-    type: component
-    humanoid:
-      texture: "minecraft:leather"
-      dyeable:
-        color_when_undyed: -6265536 # leather color
-      # elytra texture
-      use_player_texture: false
-```
-:::
-
-:::tip
-
-You can also combine multiple textures using lists. Here are two examples:
-
-```yaml
-equipments:
-  custom:partialy_dyeable_armor:
-    type: component
-    humanoid:
-      - texture: "minecraft:dyeable_part"
-        dyeable:
-          color_when_undyed: -6265536
-      - texture: "minecraft:undyeable_part"
+humanoid:
+  - texture: demo:entity/equipment/humanoid/ruby_base
+    dyeable:
+      color_when_undyed: -6265536
+  - texture: demo:entity/equipment/humanoid/ruby_border
 ```
 
-```yaml
-equipments:
-  custom:red_flower_wreath:
-    type: component
-    humanoid:
-      - texture: "minecraft:wreath"
-      - texture: "minecraft:red_flower"
-  custom:yellow_flower_wreath:
-    type: component
-    humanoid:
-      - texture: "minecraft:wreath"
-      - texture: "minecraft:yellow_flower"
-  custom:white_flower_wreath:
-    type: component
-    humanoid:
-      - texture: "minecraft:wreath"
-      - texture: "minecraft:white_flower"
-```
-:::
+Layers render in list order. Each entry requires `texture`. Set `color_when_undyed` to choose the color before dye is applied. For a single layer, you can also use one object with `texture`. The `wings` layer accepts `use_player_texture: true` to use the player's elytra texture.
+
+### Available layers
+
+| Client version | Layers introduced |
+| --- | --- |
+| 1.21.2 | `humanoid`, `humanoid_leggings`, `wings`, `wolf_body`, `horse_body`, `llama_body` |
+| 1.21.5 | `pig_saddle`, `strider_saddle`, `camel_saddle`, `horse_saddle`, `donkey_saddle`, `mule_saddle`, `skeleton_horse_saddle`, `zombie_horse_saddle` |
+| 1.21.6 | `happy_ghast_body` |
+| 1.21.11 | `camel_husk_saddle`, `nautilus_body`, `nautilus_saddle` |
+| 26.1 | `humanoid_baby` |
 
 ## Trim Based
-<Highlight color="#0d9622ff">**1.20+**</Highlight><Highlight color="#e03f26ff">**Trim Not Applicable**</Highlight>
 
-When CraftEngine removes a vanilla armor's base texture, the armor becomes completely transparent when worn. By applying custom trims to this invisible armor, we can achieve custom armor textures. However, this approach has one limitation - the armor can no longer receive additional trims afterward.
+`trim` is available from **1.20** and supports only `humanoid` and `humanoid_leggings`. It makes one vanilla armor set transparent and draws the custom appearance using a trim. This occupies the trim slot, so the armor cannot take another trim.
 
-```yaml
+Reuse the `ruby.png` files in `humanoid/` and `humanoid_leggings/` and replace `configuration/ruby.yml` with the following. For `trim`, provide the full path relative to `textures/` and omit `.png`. On older versions, use the material set by `equipment.sacrificed-vanilla-armor.type`, which defaults to chainmail.
+
+```yaml title="configuration/ruby.yml"
 equipments:
-  # the equipment asset id
-  default:topaz:
+  demo:ruby:
     type: trim
-    humanoid: minecraft:entity/equipment/humanoid/topaz
-    humanoid_leggings: minecraft:entity/equipment/humanoid_leggings/topaz
+    humanoid: demo:entity/equipment/humanoid/ruby
+    humanoid_leggings: demo:entity/equipment/humanoid_leggings/ruby
+
+items:
+  demo:ruby_chestplate:
+    material: chainmail_chestplate
+    settings:
+      equipment:
+        asset_id: demo:ruby
 ```
 
-<Details summary={<>How to fix the "removed" armor</>}>
-  <Highlight color="#f2184eff">**Premium Exclusive**</Highlight>
-
-  You can fix vanilla chainmail armor by running `/ce resource enable legacy_armor`. The solution is surprisingly simple - we apply a special trim pattern to vanilla chainmail armor to preserve its original appearance.
-
-</Details>
-
-:::caution
-
-Trim-based armor only supports the **humanoid** and **humanoid_leggings** model types.
-
-:::
+This also affects vanilla chainmail. Premium users can run `/ce resource enable legacy_armor` to restore its original worn appearance. After adding trims, regenerate the resource pack and reconnect to synchronize the registry.
 
 ## 3D Armor
-<Highlight color="#0d9622ff">**1.21.6+**</Highlight><Highlight color="#0d9622ff">**Core Shader Based**</Highlight>
 
-Use the [CraftEngine Toolbox](https://cech.gtemc.cn/) to convert Blockbench `.bbmodel` files into CraftEngine-compatible 3D armor resource packs.
+### Vanilla 3D helmets
 
-![3D armor created with CraftEngine Toolbox](/img/3darmor.png)
+Minecraft can display a [3D item model](../getting_start/item_models.mdx) directly on the head. A hat, crown or helmet can use this feature without core shaders.
+
+**Why does my 3D crown show the 2D diamond armor texture when worn?**
+
+With `diamond_helmet` as the material, the inventory shows the crown specified by `model`. When you equip it, the client gives priority to the helmet's built-in `equippable.asset_id` and draws the vanilla armor texture on the standard helmet shape.
+
+| Custom item model only | With the vanilla equipment asset removed |
+| --- | --- |
+| <img src={require('/img/3d_helmet_1.png').default} alt="A crown in the inventory appears as a diamond helmet on the player" /> | <img src={require('/img/3d_helmet_2.png').default} alt="The player wears the same 3D crown shown in the inventory" /> |
+
+On **1.21.2+**, override the vanilla component with `data.equippable` and **keep only `slot: head`**. Omit `asset_id` and leave `settings.equipment` off this item.
+
+```yaml title="configuration/crown.yml"
+items:
+  demo:crown:
+    material: diamond_helmet
+    model: demo:item/crown
+    data:
+      equippable:
+        slot: head
+```
+
+Put `crown.json` in `resourcepack/assets/demo/models/item/`. If the crown sits too high or looks too small, adjust its position and scale in Blockbench's head display settings (`display.head`).
+
+On **1.20 through 1.21.1**, Premium users can keep `material` and `model`, remove the `data` section above and add `client_bound_material: paper` alongside `material`.
+
+### Core shaders for other 3D equipment
+
+Vanilla chestplates, leggings, boots and elytra use textures on fixed shapes. A raised shoulder plate that moves with the arm or a spur that follows the foot needs extra geometry attached to that part.
+
+Group the cubes by body part in Blockbench and save the model as a `.bbmodel` file. With `type: 3d`, CraftEngine encodes the cube data in equipment textures and generates core shaders. The shaders draw each part as the wearer moves.
+
+Use a **1.21.6+ server** and make sure `resource-pack.supported-version.max` covers your target version. Some mobs require a [newer client](#available-layers).
+
+Try the [steampunk example](#steampunk-example) or start a new model with the [rig template generator](#rig-template-generator).
+
+### Steampunk example
+
+![A full set of steampunk 3D armor on an armor stand](/img/3darmor.png)
+
+Download the armor and animated wings. Keep both filenames unchanged and put the models in `plugins/CraftEngine/resources/demo/blueprint/`. If the `blueprint` folder is missing, create it inside `demo` alongside `configuration`. The textures are embedded in the models.
+
+<ExampleModels />
+
+Save the following as `plugins/CraftEngine/resources/demo/configuration/steampunk.yml`. CraftEngine resolves `blueprint` relative to the pack's `blueprint/` folder. You can omit the extension, so `blueprint: armor/steel` points to `blueprint/armor/steel.bbmodel`.
+
+```yaml title="configuration/steampunk.yml"
+equipments:
+  demo:steampunk_armor:
+    type: 3d
+    blueprint: steampunk_armor
+    export_helmet_as_armor: true
+  demo:steampunk_wings:
+    type: 3d
+    blueprint: steampunk_wings
+
+items:
+  demo:steampunk_helmet:
+    material: diamond_helmet
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_chestplate:
+    material: diamond_chestplate
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_leggings:
+    material: diamond_leggings
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_boots:
+    material: diamond_boots
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_elytra:
+    material: elytra
+    settings:
+      equipment:
+        asset_id: demo:steampunk_wings
+```
+
+With `export_helmet_as_armor: true`, the helmet uses `settings.equipment` like the other pieces and supports [distance-based fallback](item/settings.mdx#equipment_lod). A blueprint containing `humanoid_baby` always exports the helmet as armor.
+
+By default, CraftEngine exports the helmet as a separate item model. If you switch the example to `export_helmet_as_armor: false`, replace the helmet entry under `items` with the following.
+
+```yaml
+demo:steampunk_helmet:
+  material: diamond_helmet
+  item_model: demo:steampunk_armor_head_piece
+  data:
+    equippable:
+      slot: head
+```
+
+### Rig template generator
+
+Select multiple rigs to put them in one `.bbmodel` file. For example, selecting the pig and horse saddles creates separate `pig_saddle` and `horse_saddle` root groups. Humanoid armor already includes leggings.
+
+<EquipmentTemplates />
+
+1. Open the project in Blockbench. With multiple rigs, only the first root group is visible initially. Toggle visibility in the Outliner to edit the others. Hiding a group only affects the preview, so remove any roots you want to exclude from export.
+2. **Keep the root names, part names and pivot points intact.** The colored cubes are exported. Retexture or reshape them, or add more cubes inside the corresponding part groups. CraftEngine skips meshes.
+3. Embed the PNG textures in the project and assign a base texture to the cube faces. Save the project under `blueprint/`, change the corresponding `blueprint` value in the example and run `/ce reload all`.
+
+| Root group | Part groups | Piece |
+| --- | --- | --- |
+| `humanoid` | `head` | Helmet |
+| `humanoid` | `body`, `left_arm`, `right_arm` | Chestplate |
+| `humanoid` | `waist`, `left_leg`, `right_leg` | Leggings |
+| `humanoid` | `left_foot`, `right_foot` | Boots |
+| `wings` | `left_wing`, `right_wing` | Elytra |
+
+For mobs, use the part groups in the template. Several `*_saddle` roots can share one item with `material: saddle`. The client picks the layer for the mount. For two separately wearable models such as the chestplate and elytra above, use separate blueprints and equipment IDs.
+
+### Textures, masks and animation
+
+If the cubes use `steel.png`, embed any of the following optional textures in the project. **Leave them unassigned to cube faces.**
+
+| Filename | Purpose |
+| --- | --- |
+| `steel_t.png` | Dye nontransparent pixels and keep the original color elsewhere |
+| `steel_e.png` | Make nontransparent pixels glow |
+| `steel_t_e.png` or `steel_e_t.png` | Dye and light the same pixels, taking priority over separate masks |
+| `steel_humanoid.png` | Vanilla 2D texture for the helmet, chestplate and boots |
+| `steel_humanoid_leggings.png` | 2D texture for leggings |
+| `steel_wings.png` | 2D texture for elytra |
+
+Masks match the base texture by name and must use the same frame dimensions. For animation, stack frames vertically and set the per-frame UV size, frame rate and order in Blockbench. Use one mask frame or match the base texture's frame count. A loop can last up to 24,000 ticks. Choose a duration that divides 24,000 evenly to avoid a frame jump when the shader clock resets.
+
+CraftEngine matches 2D fallbacks by **equipment layer suffix**. For example, use `steel_horse_body.png` for horse armor. Give only one texture per layer that suffix so an animation strip cannot be picked first. Older humanoid projects can also use the suffixes `_layer_1.png` and `_layer_2.png`.

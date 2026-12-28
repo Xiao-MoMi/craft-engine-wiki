@@ -1,194 +1,239 @@
 ---
 title: ⚔️ 装备
 id: equipment
+description: 用 CraftEngine 制作 2D 盔甲、3D 盔甲、鞘翅和生物装备。下载 Blockbench 骨架模板和示例，配置装备层、头盔与贴图动画。
 ---
 
-import Highlight from '@site/src/components/Highlight';
-import Details from '@site/src/components/Details';
+import EquipmentTemplates, {ExampleModels, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
 
 ## 简介
 
-<div style={{textAlign: 'center'}}>
-  <img src={require('/img/equipment_1.png').default} alt="" />
-</div>
+使用装备层时，在 `equipments` 下定义穿戴外观，再用物品的 [`settings.equipment.asset_id`](item/settings.mdx#equipment装备) 引用它。同一套盔甲的四件物品可以共用一个装备 ID。物品栏图标由[物品模型](../getting_start/item_models.mdx)单独控制。
 
-CraftEngine 提供两种自定义装备方案：使用**盔甲纹饰**（Minecraft 1.20+），或使用**可装备组件**（Minecraft 1.21.2+）。
+| 制作目标 | 最低版本 | 实现方式 |
+| --- | --- | --- |
+| 替换穿戴贴图，保留原版模型和纹饰功能 | 1.21.2 | [`component`](#基于组件) |
+| 在 1.20 至 1.21.1 上自定义人形盔甲，允许占用纹饰 | 1.20 | [`trim`](#基于盔甲纹饰) |
+| 将 3D 帽子或头盔直接戴在头上 | 1.21.2 | [原版物品模型](#原版-3d-头盔) |
+| 为整套盔甲、鞘翅或生物装备添加立体部件 | 1.21.6 | [`3d`](#用核心着色器制作其他-3d-装备) |
 
-:::warning
-
-以下内容定义的是装备资源，而不是具体物品。要将装备资源应用到盔甲物品，请参阅[物品设置中的 equipment](item/settings.mdx#equipment装备)。
-
-```yaml
-items:
-  my:custom_helmet:
-    settings:
-      equipment:
-        asset_id: my:custom_armor
-equipments:
-  my:custom_armor:
-    ...
-```
-
-:::
-
-:::tip
-**关于 3D 头盔**
-
-3D 头盔并不通过本页介绍的**装备资源**实现。下面说明其渲染原理和正确配置方法。
-
-<Details summary="3D 头盔原理">
-    盔甲类物品默认带有 `equippable` 组件，其中的 `asset_id` 会让 Minecraft 使用硬编码的**盔甲渲染器**。因此，即使为钻石头盔材质的物品指定自定义 3D 模型，穿戴后仍会按普通盔甲渲染。
-
-    ![](/img/3d_helmet_1.png)
-
-    要显示自定义 3D 模型，需要禁用盔甲渲染器，让头盔改用普通物品渲染器。
-
-    ### 方案 1（Minecraft 1.21.2+）
-
-    重写 `equippable` 组件并移除 `asset_id` 选项。示例如下：
-
-    ```yaml
-    items:
-      default:my_3d_helmet:
-        material: diamond_helmet
-        data:
-          equippable:
-            slot: head
-    ```
-
-    ### 解决方案2（适用于1.20+版本）：
-
-    使用 `client_bound_material` 来修改头盔在客户端的渲染方式，而不影响其服务端功能。示例如下：
-
-    ```yaml
-    items:
-      default:my_3d_helmet:
-        material: diamond_helmet
-        client_bound_material: paper
-    ```
-
-    ![](/img/3d_helmet_2.png)
-
-</Details>
-
-:::
+以下示例使用 `demo` 包。首次使用时运行 `/ce resource create demo`，随后在 `plugins/CraftEngine/resources/demo/` 下操作。
 
 ## 基于组件
-<Highlight color="#0d9622ff">**1.21.2+**</Highlight><Highlight color="#0d9622ff">**推荐**</Highlight>
 
-```yaml
+**1.21.2+** 推荐用 `component` 制作普通 2D 装备。人形盔甲使用两张穿戴贴图，`humanoid` 负责头盔、胸甲和靴子，`humanoid_leggings` 单独负责护腿。
+
+![盔甲架上的黄玉盔甲](/img/equipment_1.png)
+
+在 `demo` 包中按原版盔甲的 UV 布局准备两张 PNG。下面的例子使用红宝石套装。
+
+<RubyTextureTree />
+
+贴图路径以 `demo:` 开头，后面填写从 `textures/` 目录算起的完整路径，去掉 `.png`。
+
+```yaml title="configuration/ruby.yml"
 equipments:
-  # 装备资源命名空间 ID
-  default:topaz:
+  demo:ruby:
     type: component
-    humanoid: "minecraft:entity/equipment/humanoid/topaz"
-    humanoid_leggings: "minecraft:entity/equipment/humanoid_leggings/topaz"
-    # 更多预设模型类型（根据需求添加）
-    happy_ghast_body: "minecraft:entity/equipment/happy_ghast_body/topaz"
+    humanoid: demo:entity/equipment/humanoid/ruby
+    humanoid_leggings: demo:entity/equipment/humanoid_leggings/ruby
+
+items:
+  demo:ruby_chestplate:
+    material: diamond_chestplate
+    settings:
+      equipment:
+        asset_id: demo:ruby
+  demo:ruby_leggings:
+    material: diamond_leggings
+    settings:
+      equipment:
+        asset_id: demo:ruby
 ```
 
-**支持的预设模型类型：**
+运行 `/ce reload all` 并应用资源包后，用 `/ce item get demo:ruby_leggings` 检查护腿贴图。
 
-* humanoid
-* humanoid_leggings
-* wings
-* wolf_body
-* horse_body
-* llama_body
-* pig_saddle
-* strider_saddle
-* camel_saddle
-* horse_saddle
-* donkey_saddle
-* mule_saddle
-* skeleton_horse_saddle
-* zombie_horse_saddle
-* happy_ghast_body
-* camel_husk_saddle
-* nautilus_body
+### 叠加与染色
 
-:::tip
-
-你也可通过配置块形式设置额外选项：
+将上面的 `humanoid` 换成以下列表，在可染色的底图上叠加固定颜色的边框。将 `ruby_base.png` 和 `ruby_border.png` 放在上面的 `humanoid/` 目录里，边框中间留透明区域。
 
 ```yaml
-equipments:
-  default:topaz:
-    type: component
-    humanoid:
-      texture: "minecraft:leather"
-      dyeable:
-        color_when_undyed: -6265536 # 皮革染色配置
-      # 鞘翅纹理配置
-      use_player_texture: false
-```
-:::
-
-:::tip
-
-也可通过列表组合多个纹理，以下是两个示例：
-
-```yaml
-equipments:
-  custom:partialy_dyeable_armor:
-    type: component
-    humanoid:
-      - texture: "minecraft:dyeable_part"
-        dyeable:
-          color_when_undyed: -6265536
-      - texture: "minecraft:undyeable_part"
+humanoid:
+  - texture: demo:entity/equipment/humanoid/ruby_base
+    dyeable:
+      color_when_undyed: -6265536
+  - texture: demo:entity/equipment/humanoid/ruby_border
 ```
 
-```yaml
-equipments:
-  custom:red_flower_wreath:
-    type: component
-    humanoid:
-      - texture: "minecraft:wreath"
-      - texture: "minecraft:red_flower"
-  custom:yellow_flower_wreath:
-    type: component
-    humanoid:
-      - texture: "minecraft:wreath"
-      - texture: "minecraft:yellow_flower"
-  custom:white_flower_wreath:
-    type: component
-    humanoid:
-      - texture: "minecraft:wreath"
-      - texture: "minecraft:white_flower"
-```
-:::
+列表按顺序绘制，每项都要写 `texture`。`color_when_undyed` 指定未染色时的颜色。单层也可以直接写一个含 `texture` 的对象，鞘翅层还可设置 `use_player_texture: true` 使用玩家的鞘翅贴图。
+
+### 可用装备层
+
+| 客户端版本 | 新增装备层 |
+| --- | --- |
+| 1.21.2 | `humanoid`、`humanoid_leggings`、`wings`、`wolf_body`、`horse_body`、`llama_body` |
+| 1.21.5 | `pig_saddle`、`strider_saddle`、`camel_saddle`、`horse_saddle`、`donkey_saddle`、`mule_saddle`、`skeleton_horse_saddle`、`zombie_horse_saddle` |
+| 1.21.6 | `happy_ghast_body` |
+| 1.21.11 | `camel_husk_saddle`、`nautilus_body`、`nautilus_saddle` |
+| 26.1 | `humanoid_baby` |
 
 ## 基于盔甲纹饰
-<Highlight color="#0d9622ff">**1.20+**</Highlight><Highlight color="#e03f26ff">**盔甲纹饰不可用**</Highlight>
 
-CraftEngine 移除原版盔甲的基础贴图后，盔甲在穿戴时会变为透明。此时应用自定义纹饰即可显示自定义盔甲贴图，但这件盔甲之后无法再叠加其他纹饰。
+`trim` 从 **1.20** 起可用，只支持 `humanoid` 和 `humanoid_leggings`。它会让一套原版盔甲的基础贴图透明，再用纹饰绘制自定义外观。因此这套装备无法继续叠加其他纹饰。
 
-```yaml
+沿用 `humanoid/` 和 `humanoid_leggings/` 目录中的两张 `ruby.png`，将 `configuration/ruby.yml` 替换为下面的配置。`trim` 要填写相对于 `textures/` 的完整路径，省略 `.png`。旧版本要使用与 `equipment.sacrificed-vanilla-armor.type` 对应的材质，默认是锁链甲。
+
+```yaml title="configuration/ruby.yml"
 equipments:
-  # 装备资源命名空间 ID
-  default:topaz:
+  demo:ruby:
     type: trim
-    humanoid: minecraft:entity/equipment/humanoid/topaz
-    humanoid_leggings: minecraft:entity/equipment/humanoid_leggings/topaz
+    humanoid: demo:entity/equipment/humanoid/ruby
+    humanoid_leggings: demo:entity/equipment/humanoid_leggings/ruby
+
+items:
+  demo:ruby_chestplate:
+    material: chainmail_chestplate
+    settings:
+      equipment:
+        asset_id: demo:ruby
 ```
 
-<Details summary="修复被“破坏”的原版盔甲">
-  <Highlight color="#f2184eff">**付费版专属**</Highlight>
-
-  执行 `/ce resource enable legacy_armor` 可以恢复原版锁链甲外观。该资源通过特殊纹饰图案和 CraftEngine 的 `client_bound_data` 功能实现。
-
-</Details>
-
-:::caution
-
-基于纹饰的盔甲仅支持 `humanoid` 和 `humanoid_leggings` 模型类型。如果出现**盔甲贴图未正确应用**或**玩家被踢出服务器**的情况，请先重新进入服务器；问题仍然存在时，请检查配置。
-
-:::
+这也会影响原版锁链甲。付费版可以运行 `/ce resource enable legacy_armor` 恢复原本的穿戴外观。新增纹饰后重新生成资源包，并重新进入服务器以同步注册表。
 
 ## 3D 盔甲
-<Highlight color="#0d9622ff">**1.21.6+**</Highlight><Highlight color="#0d9622ff">**基于着色器**</Highlight>
 
-使用 [CraftEngine Toolbox](https://cech.gtemc.cn/)，可将 Blockbench `.bbmodel` 模型转换为兼容 CraftEngine 的 3D 盔甲资源包。
+### 原版 3D 头盔
 
-![使用 CraftEngine Toolbox 制作的 3D 盔甲](/img/3darmor.png)
+Minecraft 可以直接把[物品模型](../getting_start/item_models.mdx)戴在头上。只做帽子、头冠或头盔时，无需核心着色器。
+
+**为什么物品栏里是 3D 头冠，戴上却变成了 2D 钻石头盔？**
+
+以 `diamond_helmet` 为例。物品栏显示的是 `model` 指定的头冠模型。戴上后，客户端会优先使用钻石头盔自带的 `equippable.asset_id`，把原版盔甲贴图绘制在固定的头盔模型上。
+
+| 只修改物品模型 | 同时移除原版装备资产 |
+| --- | --- |
+| <img src={require('/img/3d_helmet_1.png').default} alt="物品栏里是头冠，角色戴着钻石头盔" /> | <img src={require('/img/3d_helmet_2.png').default} alt="角色戴上了物品栏里的 3D 头冠" /> |
+
+在 **1.21.2+**，用 `data.equippable` 覆盖原版组件，**只保留 `slot: head`**。省略 `asset_id`，也不要给这件物品配置 `settings.equipment`。
+
+```yaml title="configuration/crown.yml"
+items:
+  demo:crown:
+    material: diamond_helmet
+    model: demo:item/crown
+    data:
+      equippable:
+        slot: head
+```
+
+将 `crown.json` 放进 `resourcepack/assets/demo/models/item/`。如果头冠戴上后偏高或偏小，在 Blockbench 的头部显示设置（`display.head`）中调整位置和缩放。
+
+在 **1.20 至 1.21.1**，付费版用户可以保留 `material` 和 `model`，去掉上例的 `data`，在与 `material` 同级的位置添加 `client_bound_material: paper`。
+
+### 用核心着色器制作其他 3D 装备
+
+原版胸甲、护腿、靴子和鞘翅的装备层只能在固定模型上更换贴图。例如，要做出跟随手臂转动的立体肩甲，光改胸甲贴图就不够了。
+
+在 Blockbench 中按身体部位分组，将模型保存为 `.bbmodel`。CraftEngine 通过 `type: 3d` 读取模型，把立方体数据写入装备贴图，并生成核心着色器（Core Shaders）。穿戴后，着色器会让每个部件跟随对应的身体部位移动。
+
+服务端需要 **1.21.6+**，`resource-pack.supported-version.max` 也要覆盖目标版本。部分生物需要[更高的客户端版本](#可用装备层)。
+
+可以先试用[蒸汽朋克示例](#蒸汽朋克示例)，也可以用[骨架模板生成器](#骨架模板生成器)从零建模。
+
+### 蒸汽朋克示例
+
+![盔甲架上的蒸汽朋克 3D 盔甲](/img/3darmor.png)
+
+下载盔甲和动态鞘翅，保留原文件名，将两个模型放进 `plugins/CraftEngine/resources/demo/blueprint/`。如果没有 `blueprint` 文件夹，就在 `demo` 下与 `configuration` 并列创建一个。贴图已嵌入模型。
+
+<ExampleModels />
+
+在 `plugins/CraftEngine/resources/demo/configuration/steampunk.yml` 中写入以下配置。`blueprint` 的值从包内的 `blueprint/` 目录算起，可以省略扩展名。例如 `blueprint: armor/steel` 对应 `blueprint/armor/steel.bbmodel`。
+
+```yaml title="configuration/steampunk.yml"
+equipments:
+  demo:steampunk_armor:
+    type: 3d
+    blueprint: steampunk_armor
+    export_helmet_as_armor: true
+  demo:steampunk_wings:
+    type: 3d
+    blueprint: steampunk_wings
+
+items:
+  demo:steampunk_helmet:
+    material: diamond_helmet
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_chestplate:
+    material: diamond_chestplate
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_leggings:
+    material: diamond_leggings
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_boots:
+    material: diamond_boots
+    settings:
+      equipment:
+        asset_id: demo:steampunk_armor
+  demo:steampunk_elytra:
+    material: elytra
+    settings:
+      equipment:
+        asset_id: demo:steampunk_wings
+```
+
+示例里的 `export_helmet_as_armor: true` 让头盔和其他三件盔甲一样使用 `settings.equipment`，支持[距离回退](item/settings.mdx#equipment_lod装备距离回退)。包含 `humanoid_baby` 的蓝图始终按盔甲导出头盔。
+
+默认情况下，CraftEngine 将头盔单独导出为物品模型。若把上例改为 `export_helmet_as_armor: false`，将 `items` 下的头盔条目替换为下面的配置。
+
+```yaml
+demo:steampunk_helmet:
+  material: diamond_helmet
+  item_model: demo:steampunk_armor_head_piece
+  data:
+    equippable:
+      slot: head
+```
+
+### 骨架模板生成器
+
+多选可以把多套骨架放进同一个 `.bbmodel`。例如，勾选猪和马两种鞍具，得到的工程会包含 `pig_saddle` 和 `horse_saddle` 两个根组。人形盔甲已包含护腿。
+
+<EquipmentTemplates />
+
+1. 用 Blockbench 打开下载的工程。多选时默认只显示第一个根组，可在大纲中切换可见性。隐藏只影响预览，删除不需要导出的根组。
+2. **保留根组、部位组名称和枢轴点**。彩色立方体会参与导出，可以替换贴图、修改形状或在对应部位组内添加立方体。网格元素会被跳过。
+3. 将 PNG 贴图嵌入工程，给立方体的面指定基础贴图。把工程另存到 `blueprint/`，修改示例中对应的 `blueprint`，再运行 `/ce reload all`。
+
+| 根组 | 部位组 | 对应装备 |
+| --- | --- | --- |
+| `humanoid` | `head` | 头盔 |
+| `humanoid` | `body`、`left_arm`、`right_arm` | 胸甲 |
+| `humanoid` | `waist`、`left_leg`、`right_leg` | 护腿 |
+| `humanoid` | `left_foot`、`right_foot` | 靴子 |
+| `wings` | `left_wing`、`right_wing` | 鞘翅 |
+
+生物装备沿用模板里的部位组。多个 `*_saddle` 根组可以共用一件 `material: saddle` 的物品，客户端按坐骑选择装备层。若两个模型要分别穿戴，例如示例里的胸甲和鞘翅，分成两个蓝图和两个装备 ID 更方便。
+
+### 贴图、遮罩与动画
+
+假设立方体使用 `steel.png`，下列可选贴图只需嵌入工程，**不要把它们分配给立方体的面**。
+
+| 文件名 | 用途 |
+| --- | --- |
+| `steel_t.png` | 非透明像素随物品染色，透明部分保留原色 |
+| `steel_e.png` | 非透明像素自发光 |
+| `steel_t_e.png` 或 `steel_e_t.png` | 同一片区域同时染色和发光，优先于单独的遮罩 |
+| `steel_humanoid.png` | 头盔、胸甲和靴子的原版 2D 贴图 |
+| `steel_humanoid_leggings.png` | 护腿的 2D 贴图 |
+| `steel_wings.png` | 鞘翅的 2D 贴图 |
+
+遮罩按基础贴图名匹配，单帧尺寸要一致。做动画时，将各帧竖排，在 Blockbench 中设置单帧 UV 尺寸、帧率和播放顺序。遮罩可共用一帧，也可与基础贴图帧数相同。一次循环最多 24000 刻，周期能整除 24000 时可避免着色器时钟重置造成的跳帧。
+
+2D 回退按 **装备层后缀** 匹配，例如马铠使用 `steel_horse_body.png`。每层只保留一张以对应后缀结尾的贴图，避免动画图被先选中。旧工程的人形贴图也可使用 `_layer_1.png` 和 `_layer_2.png` 后缀。

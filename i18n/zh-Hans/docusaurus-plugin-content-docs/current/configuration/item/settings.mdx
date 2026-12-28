@@ -91,21 +91,16 @@ equipment:
 
 ### equipment_lod（装备距离回退）
 
-根据观察者与装备实体之间的距离切换装备外观。例如，近处显示 3D 盔甲，远处显示更简单的 2D 盔甲贴图。
+3D 装备默认在 32 格外显示 [2D 回退贴图](../equipment.mdx#贴图遮罩与动画)。全局设置在 `config.yml` 的 `equipment.3d.lod` 下，默认 `enable: true`、`distance: 32`。修改开关后需重启。
 
 ```yaml
-items:
-  your_namespace:custom_chestplate:
-    material: iron_chestplate
-    data:
-      equippable:
-        slot: chest
-        asset_id: your_namespace:armor_3d
-    settings:
-      equipment_lod:
-        asset_id: your_namespace:armor_2d
-        distance: 32
+settings:
+  equipment:
+    asset_id: demo:steampunk_armor
+  equipment_lod: 48
 ```
+
+`equipment_lod` 填正数指定距离（格），省略或填 `true` 沿用全局距离，填 `false` 或 `0` 关闭。也可用 `{asset_id: demo:flat_chest, distance: 32}` 指定远处的装备资产。
 
 ### attribute_modifiers（自定义属性修饰符）
 

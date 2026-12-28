@@ -85,21 +85,16 @@ equipment:
 
 ### equipment_lod
 
-Switches the equipment appearance for each viewer based on their distance from the equipped entity. For example, nearby viewers can see a 3D armor model while distant viewers see a simpler 2D armor texture.
+At 32 blocks or farther, viewers see the [2D fallback texture](../equipment.mdx#textures-masks-and-animation). In `config.yml`, `equipment.3d.lod` defaults to `enable: true` and `distance: 32`. Restart after changing `enable`.
 
 ```yaml
-items:
-  your_namespace:custom_chestplate:
-    material: iron_chestplate
-    data:
-      equippable:
-        slot: chest
-        asset_id: your_namespace:armor_3d
-    settings:
-      equipment_lod:
-        asset_id: your_namespace:armor_2d
-        distance: 32
+settings:
+  equipment:
+    asset_id: demo:steampunk_armor
+  equipment_lod: 48
 ```
+
+Set `equipment_lod` to a distance in blocks. Omit it or use `true` for the global distance, or use `false` or `0` to disable it. To specify the distant asset, use `{asset_id: demo:flat_chest, distance: 32}`.
 
 ### attribute_modifiers
 
