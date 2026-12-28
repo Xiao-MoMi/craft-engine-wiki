@@ -5,6 +5,7 @@ description: Create 2D and 3D armor, elytra and mob equipment in CraftEngine. Do
 ---
 
 import EquipmentTemplates, {ExamplePacks, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
+import Highlight from '@site/src/components/Highlight';
 
 ## Introduction
 
@@ -17,11 +18,10 @@ For equipment layers, define the worn appearance under `equipments` and referenc
 | Wear a 3D hat or helmet on the head | 1.21.2 | [Vanilla item model](#vanilla-3d-helmets) |
 | Add 3D parts to armor, elytra or mob equipment | 1.21.6 | [`3d`](#core-shaders-for-other-3d-equipment) |
 
-For the examples you build by hand, run `/ce resource create demo` once and work in `plugins/CraftEngine/resources/demo/`. The [steampunk packs](#steampunk-example) are ready to install on their own.
-
 ## Component Based
+<Highlight color="#0d9622ff">**1.21.2+**</Highlight><Highlight color="#0d9622ff">**Recommended**</Highlight>
 
-For regular 2D equipment on **1.21.2+**, use `component`. Humanoid armor uses two textures. The helmet, chestplate and boots share `humanoid`, while leggings use `humanoid_leggings`.
+For regular 2D equipment, use `component`. Humanoid armor uses two textures. The helmet, chestplate and boots share `humanoid`, while leggings use `humanoid_leggings`.
 
 ![Topaz armor on an armor stand](/img/equipment_1.png)
 
@@ -78,8 +78,9 @@ Layers render in list order. Each entry requires `texture`. Set `color_when_undy
 | 26.1 | `humanoid_baby` |
 
 ## Trim Based
+<Highlight color="#0d9622ff">**1.20+**</Highlight><Highlight color="#e03f26ff">**Trim Not Applicable**</Highlight>
 
-`trim` is available from **1.20** and supports only `humanoid` and `humanoid_leggings`. It makes one vanilla armor set transparent and draws the custom appearance using a trim. This occupies the trim slot, so the armor cannot take another trim.
+`trim` supports only `humanoid` and `humanoid_leggings`. It makes one vanilla armor set transparent and draws the custom appearance using a trim. This occupies the trim slot, so the armor cannot take another trim.
 
 Reuse the `ruby.png` files in `humanoid/` and `humanoid_leggings/` and replace `configuration/ruby.yml` with the following. For `trim`, provide the full path relative to `textures/` and omit `.png`. On older versions, use the material set by `equipment.sacrificed-vanilla-armor.type`, which defaults to chainmail.
 
@@ -131,12 +132,11 @@ Put `crown.json` in `resourcepack/assets/demo/models/item/`. If the crown sits t
 On **1.20 through 1.21.1**, Premium users can keep `material` and `model`, remove the `data` section above and add `client_bound_material: paper` alongside `material`.
 
 ### Core shaders for other 3D equipment
+<Highlight color="#0d9622ff">**Server 1.21.6+**</Highlight><Highlight color="#0d9622ff">**Core Shader Based**</Highlight>
 
 Vanilla chestplates, leggings, boots and elytra use textures on fixed shapes. A raised shoulder plate that moves with the arm or a spur that follows the foot needs extra geometry attached to that part.
 
 Group the cubes by body part in Blockbench and save the model as a `.bbmodel` file. With `type: 3d`, CraftEngine encodes the cube data in equipment textures and generates core shaders. The shaders draw each part as the wearer moves.
-
-Use a **1.21.6+ server** and make sure `resource-pack.supported-version.max` covers your target version. Some mobs require a [newer client](#available-layers).
 
 Try the [steampunk example](#steampunk-example) or start a new model with the [rig template generator](#rig-template-generator).
 
@@ -180,7 +180,7 @@ items:
 
 With `export_helmet_as_armor: true`, the helmet uses `settings.equipment` like the other pieces and supports [distance-based fallback](item/settings.mdx#equipment_lod). A blueprint containing `humanoid_baby` always exports the helmet as armor.
 
-By default, CraftEngine exports the helmet as a separate item model. If you switch the example to `export_helmet_as_armor: false`, replace the helmet entry under `items` with the following.
+If you switch the example to `export_helmet_as_armor: false`, replace the helmet entry under `items` with the following.
 
 ```yaml
 default:steampunk_helmet:

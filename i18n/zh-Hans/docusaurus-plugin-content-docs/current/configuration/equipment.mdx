@@ -5,6 +5,7 @@ description: 用 CraftEngine 制作 2D 盔甲、3D 盔甲、鞘翅和生物装�
 ---
 
 import EquipmentTemplates, {ExamplePacks, RubyTextureTree} from '@site/src/components/EquipmentTemplates';
+import Highlight from '@site/src/components/Highlight';
 
 ## 简介
 
@@ -17,11 +18,10 @@ import EquipmentTemplates, {ExamplePacks, RubyTextureTree} from '@site/src/compo
 | 将 3D 帽子或头盔直接戴在头上 | 1.21.2 | [原版物品模型](#原版-3d-头盔) |
 | 为整套盔甲、鞘翅或生物装备添加立体部件 | 1.21.6 | [`3d`](#用核心着色器制作其他-3d-装备) |
 
-手动配置示例时，先运行 `/ce resource create demo` 创建 `demo` 包，随后在 `plugins/CraftEngine/resources/demo/` 下操作。[蒸汽朋克示例包](#蒸汽朋克示例)可以独立安装。
-
 ## 基于组件
+<Highlight color="#0d9622ff">**1.21.2+**</Highlight><Highlight color="#0d9622ff">**推荐**</Highlight>
 
-**1.21.2+** 推荐用 `component` 制作普通 2D 装备。人形盔甲使用两张穿戴贴图，`humanoid` 负责头盔、胸甲和靴子，`humanoid_leggings` 单独负责护腿。
+使用 `component` 制作普通 2D 装备。人形盔甲使用两张穿戴贴图，`humanoid` 负责头盔、胸甲和靴子，`humanoid_leggings` 单独负责护腿。
 
 ![盔甲架上的黄玉盔甲](/img/equipment_1.png)
 
@@ -78,8 +78,9 @@ humanoid:
 | 26.1 | `humanoid_baby` |
 
 ## 基于盔甲纹饰
+<Highlight color="#0d9622ff">**1.20+**</Highlight><Highlight color="#e03f26ff">**盔甲纹饰不可用**</Highlight>
 
-`trim` 从 **1.20** 起可用，只支持 `humanoid` 和 `humanoid_leggings`。它会让一套原版盔甲的基础贴图透明，再用纹饰绘制自定义外观。因此这套装备无法继续叠加其他纹饰。
+`trim` 只支持 `humanoid` 和 `humanoid_leggings`。它会让一套原版盔甲的基础贴图透明，再用纹饰绘制自定义外观。因此这套装备无法继续叠加其他纹饰。
 
 沿用 `humanoid/` 和 `humanoid_leggings/` 目录中的两张 `ruby.png`，将 `configuration/ruby.yml` 替换为下面的配置。`trim` 要填写相对于 `textures/` 的完整路径，省略 `.png`。旧版本要使用与 `equipment.sacrificed-vanilla-armor.type` 对应的材质，默认是锁链甲。
 
@@ -131,12 +132,11 @@ items:
 在 **1.20 至 1.21.1**，付费版用户可以保留 `material` 和 `model`，去掉上例的 `data`，在与 `material` 同级的位置添加 `client_bound_material: paper`。
 
 ### 用核心着色器制作其他 3D 装备
+<Highlight color="#0d9622ff">**服务端 1.21.6+**</Highlight><Highlight color="#0d9622ff">**基于着色器**</Highlight>
 
 原版胸甲、护腿、靴子和鞘翅的装备层只能在固定模型上更换贴图。例如，要做出跟随手臂转动的立体肩甲，光改胸甲贴图就不够了。
 
 在 Blockbench 中按身体部位分组，将模型保存为 `.bbmodel`。CraftEngine 通过 `type: 3d` 读取模型，把立方体数据写入装备贴图，并生成核心着色器（Core Shaders）。穿戴后，着色器会让每个部件跟随对应的身体部位移动。
-
-服务端需要 **1.21.6+**，`resource-pack.supported-version.max` 也要覆盖目标版本。部分生物需要[更高的客户端版本](#可用装备层)。
 
 可以先试用[蒸汽朋克示例](#蒸汽朋克示例)，也可以用[骨架模板生成器](#骨架模板生成器)从零建模。
 
@@ -180,7 +180,7 @@ items:
 
 示例里的 `export_helmet_as_armor: true` 让头盔和其他三件盔甲一样使用 `settings.equipment`，支持[距离回退](item/settings.mdx#equipment_lod装备距离回退)。包含 `humanoid_baby` 的蓝图始终按盔甲导出头盔。
 
-默认情况下，CraftEngine 将头盔单独导出为物品模型。若把上例改为 `export_helmet_as_armor: false`，将 `items` 下的头盔条目替换为下面的配置。
+若把上例改为 `export_helmet_as_armor: false`，将 `items` 下的头盔条目替换为下面的配置。
 
 ```yaml
 default:steampunk_helmet:
