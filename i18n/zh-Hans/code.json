@@ -463,18 +463,6 @@
     "message": "绿色",
     "description": "主题颜色选择器中绿色选项的标签"
   },
-  "theme.sidebar.filterPlaceholder": {
-    "message": "筛选目录…",
-    "description": "侧边栏快捷筛选输入框占位文字"
-  },
-  "theme.sidebar.noMatches": {
-    "message": "没有匹配的页面",
-    "description": "侧边栏筛选无结果时的提示"
-  },
-  "theme.sidebar.overview": {
-    "message": "概览",
-    "description": "侧边栏模块标题指向概览页的提示"
-  },
   "minecraftRecipe.item.palmPlanks": {
     "message": "棕榈木板"
   },

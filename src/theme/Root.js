@@ -9,16 +9,16 @@ import initSidebarOverlayScrollbar from '../utils/initSidebarOverlayScrollbar';
 import initSidebarActiveFolder from '../utils/initSidebarActiveFolder';
 import initSidebarToolbar from '../utils/initSidebarToolbar';
 
-// Route-change transition: subtle vertical settle + fade so navigation feels
-// crisp and effortless rather than heavy. opacity + transform stay on the compositor.
+// Route-change transition: new content drifts in from the right while fading
+// in. opacity + transform are compositor-friendly, so it stays smooth.
 const ROUTE_ANIM = {
-  duration: 240,
+  duration: 420,
   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
   fill: 'both',
 };
 const ROUTE_KEYFRAMES = [
-  {opacity: 0, transform: 'translateY(8px)'},
-  {opacity: 1, transform: 'translateY(0)'},
+  {opacity: 0, transform: 'translateX(48px)'},
+  {opacity: 1, transform: 'translateX(0)'},
 ];
 
 function prefersReducedMotion() {
