@@ -132,7 +132,7 @@ Put `crown.json` in `resourcepack/assets/demo/models/item/`. If the crown sits t
 On **1.20 through 1.21.1**, Premium users can keep `material` and `model`, remove the `data` section above and add `client_bound_material: paper` alongside `material`.
 
 ### Core shaders for other 3D equipment
-<Highlight color="#0d9622ff">**Server 1.21.6+**</Highlight><Highlight color="#0d9622ff">**Core Shader Based**</Highlight>
+<Highlight color="#0d9622ff">**1.21.6+**</Highlight><Highlight color="#0d9622ff">**Core Shader Based**</Highlight>
 
 Vanilla chestplates, leggings, boots and elytra use textures on fixed shapes. A raised shoulder plate that moves with the arm or a spur that follows the foot needs extra geometry attached to that part.
 
@@ -147,18 +147,6 @@ Try the [steampunk example](#steampunk-example) or start a new model with the [r
 Download the four-piece armor set, the animated elytra or both. Place the ZIP files directly in `plugins/CraftEngine/resources/` **without extracting them**. Each pack includes its 3D model, 16×16 inventory icons and item configuration.
 
 <ExamplePacks />
-
-Run `/ce reload all`, accept the resource pack and open `/ce` to find the items. You can also get an item by ID.
-
-| Item | Command |
-| --- | --- |
-| Helmet | `/ce item get default:steampunk_helmet` |
-| Chestplate | `/ce item get default:steampunk_chestplate` |
-| Leggings | `/ce item get default:steampunk_leggings` |
-| Boots | `/ce item get default:steampunk_boots` |
-| Elytra | `/ce item get default:steampunk_elytra` |
-
-All four armor pieces share `default:steampunk_armor`. The elytra uses `default:steampunk_wings` in its own pack. The helmet excerpt below shows how `texture` sets the inventory icon and `asset_id` selects the worn model. CraftEngine resolves `blueprint: steampunk_armor` to `blueprint/steampunk_armor.bbmodel` inside the ZIP.
 
 ```yaml title="configuration/steampunk_armor.yml"
 equipments:

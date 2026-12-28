@@ -132,7 +132,7 @@ items:
 在 **1.20 至 1.21.1**，付费版用户可以保留 `material` 和 `model`，去掉上例的 `data`，在与 `material` 同级的位置添加 `client_bound_material: paper`。
 
 ### 用核心着色器制作其他 3D 装备
-<Highlight color="#0d9622ff">**服务端 1.21.6+**</Highlight><Highlight color="#0d9622ff">**基于着色器**</Highlight>
+<Highlight color="#0d9622ff">**1.21.6+**</Highlight><Highlight color="#0d9622ff">**基于着色器**</Highlight>
 
 原版胸甲、护腿、靴子和鞘翅的装备层只能在固定模型上更换贴图。例如，要做出跟随手臂转动的立体肩甲，光改胸甲贴图就不够了。
 
@@ -147,18 +147,6 @@ items:
 盔甲四件套和动态鞘翅可单独安装，也可同时使用。将下载的 ZIP 直接放入 `plugins/CraftEngine/resources/`，**无需解压**。每个包都包含对应的 3D 模型、16×16 物品栏图标和物品配置。
 
 <ExamplePacks />
-
-运行 `/ce reload all`，在游戏中接受资源包后，打开 `/ce` 即可找到已安装的装备。也可以用命令直接获取物品。
-
-| 物品 | 获取命令 |
-| --- | --- |
-| 头盔 | `/ce item get default:steampunk_helmet` |
-| 胸甲 | `/ce item get default:steampunk_chestplate` |
-| 护腿 | `/ce item get default:steampunk_leggings` |
-| 靴子 | `/ce item get default:steampunk_boots` |
-| 鞘翅 | `/ce item get default:steampunk_elytra` |
-
-四件盔甲共用 `default:steampunk_armor`，鞘翅使用独立包内的 `default:steampunk_wings`。下面节选了盔甲包中的头盔配置。`texture` 指定物品栏图标，`asset_id` 指定穿戴外观，`blueprint: steampunk_armor` 对应包内的 `blueprint/steampunk_armor.bbmodel`。
 
 ```yaml title="configuration/steampunk_armor.yml"
 equipments:
