@@ -1,0 +1,120 @@
+---
+title: How to get listed
+description: Get listed through GitHub Topics, submit an external project page, or update an existing listing.
+hide_table_of_contents: true
+pagination_prev: null
+pagination_next: null
+custom_edit_url: null
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+<div className="extension-submission">
+
+Check the [extension directory](../extensions.mdx) first. If you find an [open request](https://github.com/CraftEngine-Community/craftengine-extension-indexes/issues?q=is%3Aissue+is%3Aopen+-label%3Arejected) for your project, add any details to that issue.
+
+<Tabs queryString="method">
+<TabItem value="topics" label="GitHub auto-indexing">
+
+1. In your public GitHub repository, click the gear next to **About**.
+2. Add [`craftengine-extension`](https://github.com/topics/craftengine-extension) to **Topics**.
+3. Add the relevant type tags and save. For a plugin that includes a resource pack, add both `plugin` and `resourcepack`.
+
+The daily scan opens a review issue for each new repository. No form is needed. Approved projects appear in the directory.
+
+</TabItem>
+<TabItem value="manual" label="External websites">
+
+The [submission form](https://github.com/CraftEngine-Community/craftengine-extension-indexes/issues/new?template=add-extension.yml) is only for project pages outside GitHub. For public repositories, use GitHub Topics.
+
+1. Enter the HTTPS project URL in **Source** and the project name in **Name**.
+2. Enter any relevant type IDs in **Types**, separated by commas. For a CE Pack that includes a resource pack, enter `resourcepack, craftengine-pack`. Leave it blank for **Uncategorized**.
+3. To add translations, enter JSON in **Translations** as shown under **Customize your listing**.
+4. Submit the issue for review.
+
+</TabItem>
+</Tabs>
+
+| Type | [GitHub topic or Types ID](https://github.com/CraftEngine-Community/craftengine-extension-indexes/blob/main/types.json) |
+| --- | --- |
+| Plugin | `plugin` |
+| Resource Pack | `resourcepack` |
+| CE Pack (CraftEngine Pack) | `craftengine-pack` |
+| Tool | `tool` |
+| Paid | `paid` |
+
+<details>
+<summary>Automatic updates, edits and removal</summary>
+
+For GitHub projects, edit **Topics** or **Description** under **About**. To update the listing’s name, translations or images, edit `craftengine-extension.json` at the root of the default branch.
+
+The bot checks every listed GitHub repository daily, including those added manually.
+
+- Type changes and field removals sync automatically if they don’t conflict with manual edits.
+- Renames, transfers, new or replaced content and conflicts with manual edits trigger review. Affected fields keep their last approved values during review.
+
+Anyone can request changes to GitHub and external listings. Open the project in the [extension directory](../extensions.mdx) and choose **Edit** to correct the listing or update details from an external site. To request removal, choose **Delete** and explain why.
+
+</details>
+
+<details>
+<summary>Customize your listing</summary>
+
+For GitHub projects, add `craftengine-extension.json` at the root of your repository's default branch. Save it as UTF-8, up to 16 KiB. All fields are optional.
+
+```json
+{
+  "name": "Paper Lanterns",
+  "author": { "en": "Starlight Studio", "zh-Hans": "星光工坊" },
+  "accent": "#E78C32",
+  "icon": "assets/lantern.png",
+  "background": "assets/lanterns.webp"
+}
+```
+
+Commit the images and `craftengine-extension.json` to the **default branch of the same repository**.
+
+For `icon` and `background`, use paths relative to the repository root. **URLs are not supported**, including GitHub file and raw URLs for files in the same repository.
+
+For names, author credits and descriptions, use a single string for English or provide translations in English (`en`), Simplified Chinese (`zh-Hans`) or both.
+
+| Field | Suggested for cards | Maximum width |
+| --- | ---: | ---: |
+| Name `name` | 22 letters | 120 |
+| Author `author` | 18 letters | 100 |
+| Description `description` | 72 letters | 500 |
+
+Each language is measured separately. English letters count as 1 unit and Chinese characters usually count as 2. The bot shortens text that exceeds the limit.
+
+In the submission or edit form, enter JSON in **Translations**. When editing, include any existing translations you want to keep.
+
+```json
+{
+  "name": { "zh-Hans": "纸灯笼" },
+  "author": { "zh-Hans": "星光工坊" },
+  "description": { "en": "Adds eight craftable lanterns that light up at dusk." }
+}
+```
+
+For each field, the Wiki first looks for a manual translation in the current language, then a repository translation in that language. If neither is available, it uses English, then the original value.
+
+Use official invites for `discord` and `qq`. QQ also accepts a group number. See the [full example](https://github.com/CraftEngine-Community/craftengine-extension-indexes/blob/main/README.md#customize-your-listing).
+
+Community links entered in the form take precedence over repository settings.
+
+</details>
+
+<details>
+<summary>Icon and background requirements</summary>
+
+- Store PNG, JPEG or WebP images on the default branch of the repository that contains `craftengine-extension.json`.
+- For `icon` and `background`, use a path from the repository root such as `assets/lantern.png`. Avoid `/assets/lantern.png`, `./assets/lantern.png` and URLs.
+- Use a square icon, 128–1024 px per side, up to 256 KiB.
+- Backgrounds must be 700–2800 px wide and 200–800 px tall, with a width-to-height ratio of 3:1 to 4:1 and a file size of at most 1 MiB. Aim for **1400 × 400 px**. The directory crops backgrounds from the center.
+
+If an image is skipped, check the submission issue for the reason.
+
+</details>
+
+</div>

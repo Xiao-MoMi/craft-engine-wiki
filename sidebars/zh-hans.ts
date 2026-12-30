@@ -1055,6 +1055,22 @@ const sidebars: SidebarsConfig = {
         },
       ]
     },
+    {
+      type: 'category',
+      label: '🌐 社区扩展',
+      collapsed: true,
+      link: {
+        type: 'doc',
+        id: "extensions",
+      },
+      items: [
+        {
+          type: 'doc',
+          id: "extensions/submission",
+          label: '如何申请收录',
+        },
+      ]
+    },
   ],
 };
 

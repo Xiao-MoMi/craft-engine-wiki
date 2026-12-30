@@ -1055,6 +1055,22 @@ const sidebars: SidebarsConfig = {
         },
       ]
     },
+    {
+      type: 'category',
+      label: '🌐 Community Extensions',
+      collapsed: true,
+      link: {
+        type: 'doc',
+        id: "extensions",
+      },
+      items: [
+        {
+          type: 'doc',
+          id: "extensions/submission",
+          label: 'How to get listed',
+        },
+      ]
+    },
   ],
 };
 
