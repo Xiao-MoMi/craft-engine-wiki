@@ -261,6 +261,12 @@ export async function fetchCatalog(signal: AbortSignal, locale: string, current?
   return result;
 }
 
+export function validImageDimensions(field: 'icon' | 'background', width: number, height: number) {
+  return field === 'icon'
+    ? width === height && width >= 128 && width <= 1024
+    : width >= 700 && width <= 2800 && height >= 200 && height <= 800 && width >= 3 * height && width <= 4 * height;
+}
+
 async function readMedia(response: Response, field: 'icon' | 'background') {
   if (!response.body) throw new Error('Missing extension image');
   const bytes = await readBytes(response.body, (field === 'icon' ? 1 : 2) * 1024 * 1024);
@@ -274,10 +280,7 @@ async function readMedia(response: Response, field: 'icon' | 'background') {
     image.src = url;
     await image.decode();
     const {naturalWidth: width, naturalHeight: height} = image;
-    const valid = field === 'icon'
-      ? width === height && width >= 128 && width <= 1024
-      : width >= 700 && width <= 2800 && height >= 200 && height <= 800 && width >= 3 * height && width <= 4 * height;
-    if (!valid) throw new Error('Invalid image dimensions');
+    if (!validImageDimensions(field, width, height)) throw new Error('Invalid image dimensions');
     return {image, size: bytes.byteLength + width * height * 4};
   } catch (error) {
     URL.revokeObjectURL(url);

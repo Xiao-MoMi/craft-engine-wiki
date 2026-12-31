@@ -3,49 +3,44 @@ import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {FaDiscord, FaGithub, FaQq} from 'react-icons/fa';
-import {FiArrowUpRight, FiBox, FiCheck, FiCloudOff, FiCopy, FiEdit3, FiGlobe, FiTrash2, FiUser, FiX} from 'react-icons/fi';
-import {TbReload} from 'react-icons/tb';
+import {FiArrowUpRight, FiCheck, FiCopy, FiEdit3, FiGlobe, FiTrash2} from 'react-icons/fi';
 import {communityFor, editLink, fetchCatalog, projectText, removalLink,
   type Catalog, type Extension} from './catalog';
 import useMedia from './useMedia';
 import Browse from './Browse';
-import TypeIcon, {typeLabel, untyped} from './TypeIcon';
+import {typeLabel} from './TypeIcon';
+import {ProjectCard, ProjectDetails} from './ProjectCard';
+import {crossStroke, drawRefresh, failureDuration, finishDuration, refreshTurn} from './refreshMotion';
+import OfflineIcon from './OfflineIcon';
+import EmptyIcon from './EmptyIcon';
 import styles from './styles.module.css';
 
 const refreshInterval = 5 * 60 * 1000;
 const refreshCooldown = 5000;
 const cachedCatalogs = new Map<string, Catalog>();
 
-function ProjectIcon({entry}: {entry: Extension}) {
-  const image = useMedia(entry, 'icon');
-  if (image) return <img className={styles.icon} src={image} alt="" />;
-  const pending = entry.display?.icon && image === undefined;
-  return <span className={styles.icon} data-default={pending ? undefined : ''} aria-hidden="true" />;
-}
-
-function useProjectStyle(entry: Extension) {
-  const background = useMedia(entry, 'background');
-  const style = {
-    '--project-accent': entry.display?.accent,
-    '--project-art': background && `url("${background}")`,
-  } as React.CSSProperties;
-  return {style, hasArt: !!entry.display?.background && background !== null};
-}
-
 interface ProjectProps {
   entry: Extension;
   label: (type: string) => string;
 }
 
-function Tags({entry, label}: ProjectProps) {
-  const types = entry.types.length ? entry.types : [untyped];
-  return (
-    <span className={styles.tags}>
-      {types.map(key => (
-        <span key={key} data-type={key}><TypeIcon type={key} /><bdi>{label(key)}</bdi></span>
-      ))}
-    </span>
-  );
+function useProject(entry: Extension) {
+  const {i18n: {currentLocale}} = useDocusaurusContext();
+  const icon = useMedia(entry, 'icon');
+  const background = useMedia(entry, 'background');
+  return {
+    ...projectText(entry, currentLocale),
+    source: entry.source,
+    types: entry.types,
+    accent: entry.display?.accent,
+    icon: entry.display?.icon ? icon : null,
+    background: entry.display?.background ? background : null,
+  };
+}
+
+function ProjectRow({entry, label, onOpen}: ProjectProps & {onOpen: () => void}) {
+  const project = useProject(entry);
+  return <ProjectCard entry={project} label={label} onOpen={onOpen} />;
 }
 
 type Destination = {kind: Extension['source'] | 'discord' | 'qq'; href: string};
@@ -133,51 +128,16 @@ function ExternalNotice({destination, onClose}: {destination: Destination; onClo
   );
 }
 
-function NoDescription() {
-  return (
-    <span className={styles.missingDescription}>
-      {translate({id: 'extensions.noDescription', message: 'No description provided'})}
-    </span>
-  );
-}
-
 function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) {
-  const {i18n: {currentLocale}} = useDocusaurusContext();
-  const {name, description, author} = projectText(entry, currentLocale);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const {style, hasArt} = useProjectStyle(entry);
+  const project = useProject(entry);
   const {href, omitted} = editLink(entry);
   const [destination, setDestination] = useState<Destination | null>(null);
   const github = entry.source === 'github';
   const Source = github ? FaGithub : FiGlobe;
 
-  useEffect(() => {
-    const node = dialog.current!;
-    node.showModal();
-    return () => node.close();
-  }, []);
-
   return (
-    <dialog className={styles.details} ref={dialog} aria-labelledby="extension-name" style={style}
-            onClose={event => { if (!event.currentTarget.open) onClose(); }}
-            onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      {hasArt && <div className={styles.cover} aria-hidden="true" />}
-      <div className={styles.panel}>
-        <div className={styles.detailHeader}>
-          <ProjectIcon entry={entry} />
-          <div>
-            <h2 id="extension-name"><bdi>{name}</bdi></h2>
-            <div className={styles.meta}>
-              {author && <bdi className={styles.author}>{author}</bdi>}
-              <Tags entry={entry} label={label} />
-            </div>
-          </div>
-          <button type="button" className={styles.close} onClick={() => dialog.current?.close()}
-                  aria-label={translate({id: 'extensions.close', message: 'Close'})}>
-            <FiX aria-hidden="true" />
-          </button>
-        </div>
-        <p dir="auto">{description || <NoDescription />}</p>
+    <>
+      <ProjectDetails entry={project} label={label} onClose={onClose}>
         <CommunityLinks key={entry.qq ?? entry.display?.qq} entry={entry} onVisit={setDestination} />
         {omitted.length > 0 && (
           <details className={styles.editFields}>
@@ -207,41 +167,9 @@ function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) 
             <FiArrowUpRight aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </ProjectDetails>
       {destination && <ExternalNotice destination={destination} onClose={() => setDestination(null)} />}
-    </dialog>
-  );
-}
-
-function ProjectRow({entry, label, onOpen}: ProjectProps & {onOpen: () => void}) {
-  const {i18n: {currentLocale}} = useDocusaurusContext();
-  const {style, hasArt} = useProjectStyle(entry);
-  const {name, description, author} = projectText(entry, currentLocale);
-  const github = entry.source === 'github';
-  const source = github ? 'GitHub' : translate({id: 'extensions.external', message: 'Third-party'});
-  return (
-    <button type="button" className={styles.card} aria-haspopup="dialog" style={style}
-            data-art={hasArt || undefined} onClick={onOpen}>
-      <ProjectIcon entry={entry} />
-      <span className={styles.summary}>
-        <span className={styles.title}>
-          <bdi className={styles.name}>{name}</bdi>
-          {author && (
-            <span className={styles.credit}>
-              <span>{translate({id: 'extensions.by', message: 'by'})}</span>
-              <FiUser aria-hidden="true" />
-              <bdi>{author}</bdi>
-            </span>
-          )}
-        </span>
-        <span className={styles.description} dir="auto">{description || <NoDescription />}</span>
-        <Tags entry={entry} label={label} />
-      </span>
-      <span className={styles.origin} title={source}>
-        {github ? <FaGithub aria-hidden="true" /> : <FiGlobe aria-hidden="true" />}
-        <span>{source}</span>
-      </span>
-    </button>
+    </>
   );
 }
 
@@ -272,7 +200,10 @@ function LocalizedIndex({locale}: {locale: string}) {
   const {metadata} = useDoc();
   const [catalog, setCatalog] = useState(() => cachedCatalogs.get(locale));
   const [status, setStatus] = useState<'idle' | 'loading' | 'updated' | 'failed'>(catalog ? 'idle' : 'loading');
-  const [spinning, setSpinning] = useState(false);
+  const [feedback, setFeedback] = useState<'idle' | 'spinning' | 'error'>('idle');
+  const animating = feedback !== 'idle';
+  const icon = useRef<SVGSVGElement>(null);
+  const spin = useRef<{failed: boolean} | null>(null);
   const pending = useRef<AbortController | null>(null);
   const nextRefresh = useRef(0);
 
@@ -289,7 +220,12 @@ function LocalizedIndex({locale}: {locale: string}) {
       setCatalog(result);
       setStatus(manual ? 'updated' : 'idle');
     } catch {
-      if (!controller.signal.aborted) setStatus('failed');
+      if (controller.signal.aborted) return;
+      setStatus('failed');
+      if (manual || current) {
+        if (spin.current) spin.current.failed = true;
+        else setFeedback('error');
+      }
     } finally {
       if (pending.current === controller) {
         if (manual) nextRefresh.current = performance.now() + refreshCooldown;
@@ -319,6 +255,40 @@ function LocalizedIndex({locale}: {locale: string}) {
     return () => window.clearTimeout(timer);
   }, [status]);
 
+  useEffect(() => {
+    if (!animating) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const current = spin.current;
+    const start = performance.now();
+    let stop = current ? Infinity : 0;
+    let frame: number;
+
+    function animate(now: number) {
+      const elapsed = Math.max(0, now - start);
+      if (stop === Infinity && !pending.current) stop = Math.max(refreshTurn, elapsed);
+      const failed = !current || current.failed;
+      const end = stop + (failed ? failureDuration : finishDuration);
+      if (elapsed >= end) {
+        if (icon.current) drawRefresh(icon.current, 0, 0, false);
+        spin.current = null;
+        setFeedback('idle');
+        return;
+      }
+      if (failed && elapsed >= stop && spin.current) {
+        spin.current = null;
+        setFeedback('error');
+      }
+      if (icon.current) {
+        if (!reduced) drawRefresh(icon.current, Math.min(elapsed, stop), Math.max(0, elapsed - stop), failed);
+        else if (failed && elapsed >= stop) drawRefresh(icon.current, 0, failureDuration / 2, true);
+      }
+      frame = requestAnimationFrame(animate);
+    }
+
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [animating]);
+
   const failed = !catalog && status === 'failed';
   const empty = catalog?.entries.length === 0;
   const label = translate({id: 'extensions.refresh', message: 'Refresh extensions'});
@@ -330,10 +300,22 @@ function LocalizedIndex({locale}: {locale: string}) {
     <>
       <button type="button" aria-label={label} className={styles.refresh}
               title={status === 'failed' && catalog ? statusText : label}
-              disabled={spinning || status === 'loading'} aria-busy={spinning}
-              onClick={() => { setSpinning(true); void refresh(true); }}
-              onAnimationIteration={() => { if (!pending.current) setSpinning(false); }}>
-        <TbReload aria-hidden="true" />
+              disabled={animating || status === 'loading'} aria-busy={feedback === 'spinning'}
+              data-error={feedback === 'error' || undefined}
+              onClick={() => {
+                spin.current = {failed: false};
+                setFeedback('spinning');
+                void refresh(true);
+              }}>
+        <svg ref={icon} aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <g>
+            <circle cx="12" cy="12" r="8.25" pathLength="360" strokeDasharray="360" strokeDashoffset="37" transform="rotate(14.5 12 12)" />
+            <path d="M0 -4.75V0H-4.75" transform="translate(19.62 8.84)" />
+          </g>
+          <path d={crossStroke} pathLength="100" opacity="0" />
+          <path d={crossStroke} pathLength="100" opacity="0" transform="rotate(90 12 12)" />
+        </svg>
       </button>
       <span className={styles.live} role="status">{statusText}</span>
     </>
@@ -341,18 +323,14 @@ function LocalizedIndex({locale}: {locale: string}) {
   return (
     <div className={styles.directory}>
       {(failed || empty) && <div className={styles.titleGroup}><h1>{metadata.title}</h1>{control}</div>}
-      {failed ? (
-        <div className={styles.unavailable} role="alert">
-          <FiCloudOff aria-hidden="true" />
-          <h2>{translate({id: 'extensions.unavailable', message: 'The extension directory is unavailable'})}</h2>
-          <p>{typeof DecompressionStream === 'undefined'
-            ? translate({id: 'extensions.unsupported', message: 'Please update your browser to open the compressed directory.'})
-            : translate({id: 'extensions.unreachable', message: 'Could not load extension data from any source.'})}</p>
-        </div>
-      ) : empty ? (
-        <div className={styles.notice} role="status">
-          <FiBox aria-hidden="true" />
-          {translate({id: 'extensions.empty', message: 'No projects have been published yet.'})}
+      {failed || empty ? (
+        <div className={styles.directoryState} role={failed ? 'alert' : 'status'}>
+          {failed ? <OfflineIcon /> : <EmptyIcon />}
+          <h2>{failed ? translate({id: 'extensions.unavailable', message: 'Could not load community extensions'})
+            : translate({id: 'extensions.empty', message: 'No projects have been published yet'})}</h2>
+          {failed && typeof DecompressionStream === 'undefined' && (
+            <p>{translate({id: 'extensions.unsupported', message: 'Please update your browser to view extensions.'})}</p>
+          )}
         </div>
       ) : <Directory catalog={catalog} title={metadata.title} refresh={control} />}
     </div>

@@ -10,9 +10,24 @@ import Pagination from './Pagination';
 import styles from './styles.module.css';
 import filters from './browse.module.css';
 
-function Controls({model}: {model: Model}) {
+export function ViewToggle({gallery, toggleView}: Pick<Model, 'gallery' | 'toggleView'>) {
   const list = translate({id: 'extensions.list', message: 'List view'});
-  const gallery = translate({id: 'extensions.gallery', message: 'Grid view'});
+  const grid = translate({id: 'extensions.gallery', message: 'Grid view'});
+  return (
+    <div className={filters.view}>
+      <button type="button" aria-label={list} title={list} aria-pressed={!gallery}
+              onClick={() => gallery && toggleView()}>
+        <FiList aria-hidden="true" />
+      </button>
+      <button type="button" aria-label={grid} title={grid} aria-pressed={gallery}
+              onClick={() => !gallery && toggleView()}>
+        <FiGrid aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+function Controls({model}: {model: Model}) {
   const sort = translate({id: 'extensions.sort', message: 'Sort by'});
   const sorts: [string, string][] = [
     ['newest', translate({id: 'extensions.newest', message: 'Newest'})],
@@ -29,16 +44,7 @@ function Controls({model}: {model: Model}) {
       <Dropdown label={translate({id: 'extensions.pageSize', message: 'Projects per page'})}
                 value={String(model.pageSize)} options={sizes}
                 onChange={size => model.change({size: size === '10' ? '' : size})} />
-      <div className={filters.view}>
-        <button type="button" aria-label={list} title={list} aria-pressed={!model.gallery}
-                onClick={() => model.gallery && model.toggleView()}>
-          <FiList aria-hidden="true" />
-        </button>
-        <button type="button" aria-label={gallery} title={gallery} aria-pressed={model.gallery}
-                onClick={() => !model.gallery && model.toggleView()}>
-          <FiGrid aria-hidden="true" />
-        </button>
-      </div>
+      <ViewToggle gallery={model.gallery} toggleView={model.toggleView} />
     </div>
   );
 }

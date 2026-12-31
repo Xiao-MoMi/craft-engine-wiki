@@ -1168,8 +1168,16 @@ article:has(.extension-submission) header h1 {
 }
 
 .extension-submission {
-  max-width: 48rem;
   line-height: 1.75;
+}
+
+.extension-submission > *,
+.extension-submission > details :is(p, ul:not([data-view])) {
+  max-width: 48rem;
+}
+
+.extension-submission > details[open]:has(.extension-preview) {
+  max-width: none;
 }
 
 .extension-submission > p:first-child {
