@@ -16,13 +16,14 @@ const refreshCooldown = 5000;
 const cachedCatalogs = new Map<string, Catalog>();
 
 function useMedia(entry: Extension, field: 'icon' | 'background') {
+  const {i18n: {currentLocale}} = useDocusaurusContext();
   const path = entry.display?.[field];
   const [image, setImage] = useState<{path: string; url: string | null}>();
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
     let loaded: string | undefined;
-    fetchMedia(path, field, controller.signal).then(url => {
+    fetchMedia(path, field, controller.signal, currentLocale).then(url => {
       if (controller.signal.aborted) return URL.revokeObjectURL(url);
       loaded = url;
       setImage({path, url});
@@ -33,7 +34,7 @@ function useMedia(entry: Extension, field: 'icon' | 'background') {
       controller.abort();
       if (loaded) URL.revokeObjectURL(loaded);
     };
-  }, [path, field]);
+  }, [path, field, currentLocale]);
   return image?.path === path ? image?.url : undefined;
 }
 
@@ -167,7 +168,7 @@ function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) 
   const {name, description, author} = projectText(entry, currentLocale);
   const dialog = useRef<HTMLDialogElement>(null);
   const {style, hasArt} = useProjectStyle(entry);
-  const {href, partial} = editLink(entry);
+  const {href, omitted} = editLink(entry);
   const [destination, setDestination] = useState<Destination | null>(null);
   const github = entry.source === 'github';
   const Source = github ? FaGithub : FiGlobe;
@@ -200,10 +201,20 @@ function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) 
         </div>
         <p dir="auto">{description || <NoDescription />}</p>
         <CommunityLinks key={entry.qq ?? entry.display?.qq} entry={entry} onVisit={setDestination} />
-        {partial && <small>{translate({
-          id: 'extensions.longForm',
-          message: 'This listing is too long to prefill. Copy its details into the edit form.',
-        })}</small>}
+        {omitted.length > 0 && (
+          <details className={styles.editFields}>
+            <summary>{translate({
+              id: 'extensions.longForm',
+              message: 'Copy these fields into the edit form',
+            })}</summary>
+            {omitted.map(([label, value]) => (
+              <label key={label}>
+                {label}
+                <textarea readOnly rows={3} value={value} onFocus={event => event.currentTarget.select()} />
+              </label>
+            ))}
+          </details>
+        )}
         <div className={styles.actions}>
           <a href={href} target="_blank" rel="noopener noreferrer">
             <FiEdit3 aria-hidden="true" />{translate({id: 'extensions.edit', message: 'Edit'})}

@@ -1,18 +1,17 @@
 import type {Catalog, Extension} from './catalog';
 
 const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true});
-const maxBytes = 16 * 1024 * 1024;
 
 function invalid(): never {
   throw new Error('Invalid compressed extension directory');
 }
 
-async function readBytes(stream: ReadableStream<Uint8Array>) {
+export async function readBytes(stream: ReadableStream<Uint8Array>, maxBytes: number) {
   let size = 0;
   const bounded = stream.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       size += chunk.byteLength;
-      if (size > maxBytes) invalid();
+      if (size > maxBytes) throw new Error('Extension data exceeds the size limit');
       controller.enqueue(chunk);
     },
   }));
@@ -140,5 +139,5 @@ function unpack(buffer: ArrayBuffer): Catalog {
 export async function readTransport(response: Response) {
   if (!response.body) invalid();
   const stream = response.body.pipeThrough(new DecompressionStream('deflate'));
-  return unpack(await readBytes(stream));
+  return unpack(await readBytes(stream, 16 * 1024 * 1024));
 }

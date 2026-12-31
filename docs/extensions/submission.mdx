@@ -110,10 +110,10 @@ Community links entered in the form take precedence over repository settings.
 
 - Store PNG, JPEG or WebP images on the default branch of the repository that contains `craftengine-extension.json`.
 - For `icon` and `background`, use a path from the repository root such as `assets/lantern.png`. Avoid `/assets/lantern.png`, `./assets/lantern.png` and URLs.
-- Use a square icon, 128–1024 px per side, up to 256 KiB.
-- Backgrounds must be 700–2800 px wide and 200–800 px tall, with a width-to-height ratio of 3:1 to 4:1 and a file size of at most 1 MiB. Aim for **1400 × 400 px**. The directory crops backgrounds from the center.
+- Use a square icon, 128–1024 px per side, up to 5 MiB. Aim for **256 × 256 px**.
+- Backgrounds must be 700–2800 px wide and 200–800 px tall, with a width-to-height ratio of 3:1 to 4:1 and a file size of at most 10 MiB. Aim for **2100 × 600 px**. Keep the subject near the center so it stays visible in both list and grid views.
 
-If an image is skipped, check the submission issue for the reason.
+The index automatically converts PNG and JPEG to WebP at the original dimensions before review. Icons use lossless encoding. The published limits are 1 MiB for icons and 2 MiB for backgrounds. If an image is skipped, check the submission issue for the reason.
 
 </details>
 

@@ -144,7 +144,7 @@ export default function Browse({title, catalog, children, refresh}: Props) {
               {translate({id: 'extensions.clear', message: 'Reset'})}
             </button>
             <button type="button" className={filters.apply} onClick={() => mobile.current?.close()}>
-              {translate({id: 'extensions.viewResults', message: 'Show results ({count})'}, {count: total})}
+              {translate({id: 'extensions.viewResults', message: 'Show results'})}
             </button>
           </div>
         </div>

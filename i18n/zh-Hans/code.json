@@ -4,7 +4,7 @@
     "description": "社区扩展条目的修改入口"
   },
   "extensions.longForm": {
-    "message": "项目详情过长，请手动复制到修改表单中",
+    "message": "以下内容未能自动填写，请复制到修改表单的同名字段",
     "description": "扩展信息超过编辑链接的长度限制时显示的提示"
   },
   "extensions.search": {
@@ -154,7 +154,7 @@
     "message": "最早提交"
   },
   "extensions.viewResults": {
-    "message": "查看结果（{count}）"
+    "message": "查看结果"
   },
   "extensions.unavailable": {
     "message": "暂时无法加载社区扩展"

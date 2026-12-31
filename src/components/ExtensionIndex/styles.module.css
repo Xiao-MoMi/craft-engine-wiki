@@ -120,7 +120,7 @@ span.icon {
 }
 
 .icon[data-default] {
-  background: url('./default-icon.png') center / contain no-repeat;
+  background: url('./default-icon.webp') center / contain no-repeat;
   border-radius: 0;
 }
 
@@ -555,6 +555,32 @@ html:has(.directory dialog[open]) {
 .detailHeader > div {
   flex: 1;
   min-width: 0;
+}
+
+.editFields {
+  font-size: 0.875rem;
+}
+
+.editFields summary {
+  color: var(--active);
+  cursor: pointer;
+}
+
+.editFields label {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+}
+
+.editFields textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--control);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
 }
 
 .panel h2 {

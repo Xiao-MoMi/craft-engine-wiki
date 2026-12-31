@@ -1,11 +1,10 @@
-import {readTransport} from './transport';
+import {readBytes, readTransport} from './transport';
 
 const repository = 'CraftEngine-Community/craftengine-extension-indexes';
 const issueUrl = `https://github.com/${repository}/issues/new`;
 
 const githubBase = `https://raw.githubusercontent.com/${repository}/data`;
-const githubIndex = `${githubBase}/index.bjson`;
-const mirrorIndex = 'https://craftengine-extension-indexes.gtemc.cn/index.bjson';
+const mirrorBase = 'https://craftengine-extension-indexes.gtemc.cn';
 
 type LocalizedText = Partial<Record<'en' | 'zh-Hans', string>>;
 
@@ -40,7 +39,7 @@ export interface Extension extends Community {
 }
 
 function isMediaPath(path: unknown): path is string {
-  return typeof path === 'string' && /^media\/[a-f0-9]{64}\.(png|jpg|webp)$/.test(path);
+  return typeof path === 'string' && /^media\/[a-f0-9]{64}\.webp$/.test(path);
 }
 
 function isQQInvite(value: string) {
@@ -101,13 +100,19 @@ export function editLink(entry: Extension) {
   });
   if (entry.translations) query.set('translations', JSON.stringify(entry.translations));
   // Long non-ASCII descriptions can exceed GitHub's URL limit after encoding.
-  const partial = query.toString().length > 7000;
-  if (partial) {
+  const omitted: Array<[string, string]> = [];
+  if (query.toString().length > 7000) {
     query.set('title', `[Edit] #${entry.issue}`);
-    for (const key of ['source', 'name', 'author', 'description', 'discord', 'qq']) query.delete(key);
-    if (query.toString().length > 7000) query.delete('translations');
+    const fields = ['Name', 'Source', 'Author', 'Description', 'Discord', 'QQ', 'Types', 'Translations']
+      .map(label => ({label, value: query.get(label.toLowerCase()) || ''}))
+      .sort((a, b) => encodeURIComponent(b.value).length - encodeURIComponent(a.value).length);
+    for (const {label, value} of fields) {
+      if (query.toString().length <= 7000) break;
+      query.delete(label.toLowerCase());
+      omitted.push([label, value]);
+    }
   }
-  return {href: `${issueUrl}?${query}`, partial};
+  return {href: `${issueUrl}?${query}`, omitted};
 }
 
 export function removalLink(entry: Extension) {
@@ -226,43 +231,44 @@ function parseCatalog(data: Catalog): Catalog {
   return {...data, entries};
 }
 
-async function loadStatic(url: string, signal: AbortSignal, cache: RequestCache = 'default') {
-  signal.throwIfAborted();
-  const response = await fetch(url, {
-    cache,
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    redirect: 'error',
-    signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
-  });
-  if (!response.ok) throw new Error('Extension data unavailable');
-  return response;
+async function loadStatic<T>(path: string, locale: string, signal: AbortSignal, decode: (response: Response) => Promise<T>) {
+  const read = async (base: string) => {
+    signal.throwIfAborted();
+    const response = await fetch(`${base}/${path}`, {
+      cache: path === 'index.bjson' ? 'no-cache' : 'default',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+      signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
+    });
+    if (!response.ok) throw new Error('Extension data unavailable');
+    return decode(response);
+  };
+  if (locale === 'zh-Hans') {
+    try {
+      return await read(mirrorBase);
+    } catch {
+      signal.throwIfAborted();
+    }
+  }
+  return read(githubBase);
 }
 
 export async function fetchCatalog(signal: AbortSignal, locale: string, current?: Catalog): Promise<Catalog> {
   if (typeof DecompressionStream === 'undefined') throw new Error('Decompression is unavailable');
-  const read = async (url: string) => {
-    const response = await loadStatic(url, signal, 'no-cache');
-    const result = parseCatalog(await readTransport(response));
-    if (current && Date.parse(current.updatedAt) >= Date.parse(result.updatedAt)) return current;
-    return result;
-  };
-  if (locale !== 'zh-Hans') return read(githubIndex);
-
-  try {
-    return await read(mirrorIndex);
-  } catch {
-    signal.throwIfAborted();
-    return read(githubIndex);
-  }
+  const result = await loadStatic('index.bjson', locale, signal, async response => parseCatalog(await readTransport(response)));
+  if (current && Date.parse(current.updatedAt) >= Date.parse(result.updatedAt)) return current;
+  return result;
 }
 
-export async function fetchMedia(path: string, field: 'icon' | 'background', signal: AbortSignal): Promise<string> {
-  if (!isMediaPath(path)) throw new Error('Invalid extension image');
-  const response = await loadStatic(`${githubBase}/${path}`, signal);
-  const file = await response.blob();
-  if (!file.size || file.size > (field === 'icon' ? 256 : 1024) * 1024) throw new Error('Invalid image size');
-  const url = URL.createObjectURL(file);
+async function readMedia(response: Response, field: 'icon' | 'background') {
+  if (!response.body) throw new Error('Missing extension image');
+  const bytes = await readBytes(response.body, (field === 'icon' ? 1 : 2) * 1024 * 1024);
+  const header = new DataView(bytes);
+  if (bytes.byteLength < 12 || header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57454250) {
+    throw new Error('Expected a WebP image');
+  }
+  const url = URL.createObjectURL(new Blob([bytes], {type: 'image/webp'}));
   try {
     const image = new Image();
     image.src = url;
@@ -277,4 +283,9 @@ export async function fetchMedia(path: string, field: 'icon' | 'background', sig
     URL.revokeObjectURL(url);
     throw error;
   }
+}
+
+export async function fetchMedia(path: string, field: 'icon' | 'background', signal: AbortSignal, locale: string) {
+  if (!isMediaPath(path)) throw new Error('Invalid extension image');
+  return loadStatic(path, locale, signal, response => readMedia(response, field));
 }
