@@ -1156,3 +1156,99 @@ html[data-eyecare='mist']:not([data-theme='dark']) pre[class*='language-'] {
 .bg-swatch--none .theme-color-check {
   color: var(--ifm-color-emphasis-700);
 }
+
+article:has(.extension-submission) :is(.theme-doc-breadcrumbs, .theme-doc-footer) {
+  display: none;
+}
+
+article:has(.extension-submission) header h1 {
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(1.55rem, 4vw, 1.85rem);
+  letter-spacing: -0.025em;
+}
+
+.extension-submission {
+  line-height: 1.75;
+}
+
+.extension-submission > *,
+.extension-submission > details :is(p, ul:not([data-view])) {
+  max-width: 48rem;
+}
+
+.extension-submission > details[open]:has(.extension-preview) {
+  max-width: none;
+}
+
+.extension-submission > p:first-child {
+  color: var(--ifm-color-emphasis-800);
+}
+
+.extension-submission .tabs {
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.extension-submission .tabs__item {
+  padding: 0.6rem 1rem;
+}
+
+.extension-submission [role='tabpanel'] {
+  margin-bottom: 1.35rem;
+}
+
+.extension-submission [role='tabpanel'] ol {
+  margin-bottom: 0.65rem;
+}
+
+.extension-submission table {
+  width: 100%;
+  display: table;
+  font-size: 0.94rem;
+}
+
+.extension-submission table tr {
+  background: transparent;
+  border: none;
+}
+
+.extension-submission table :is(th, td) {
+  text-align: left;
+  padding: 0.45rem 0.85rem;
+  border: none;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.extension-submission table th {
+  background-color: var(--ifm-color-emphasis-100);
+}
+
+@media (max-width: 480px) {
+  .extension-submission table :is(th, td) {
+    padding-inline: 0.45rem;
+  }
+
+  .extension-submission table code {
+    white-space: nowrap;
+  }
+}
+
+.extension-submission details {
+  --docusaurus-details-decoration-color: var(--ifm-color-emphasis-600);
+  --docusaurus-details-transition: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ifm-font-color-base);
+  padding: 0.85rem 0;
+  margin: 0;
+}
+
+.extension-submission summary {
+  font-weight: 600;
+}
+
+.extension-submission summary:hover {
+  color: var(--ifm-color-primary);
+}

@@ -1,0 +1,53 @@
+.icon {
+  display: block;
+  width: 8rem;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chest {
+    animation: assemble 320ms ease-out backwards;
+  }
+
+  .lid {
+    transform-origin: 16px 9px;
+    animation: openLid 415ms cubic-bezier(0.18, 0.78, 0.22, 1.18) 85ms backwards;
+  }
+
+  .crown,
+  .left,
+  .right {
+    animation: assemble 340ms cubic-bezier(0.22, 0.75, 0.34, 1) backwards;
+  }
+
+  .left {
+    --offset: -3px, 1px;
+    animation-delay: 40ms;
+  }
+
+  .right {
+    --offset: 3px, 1px;
+    animation-delay: 80ms;
+  }
+
+  .slash {
+    animation: draw 280ms ease-in-out 280ms backwards;
+  }
+}
+
+@keyframes assemble {
+  from {
+    opacity: 0;
+    transform: translate(var(--offset, 0, -2px));
+  }
+}
+
+@keyframes draw {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes openLid {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}

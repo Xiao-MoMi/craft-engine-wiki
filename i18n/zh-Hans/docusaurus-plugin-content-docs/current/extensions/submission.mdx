@@ -1,0 +1,129 @@
+---
+title: 如何申请收录
+description: 通过 GitHub Topics 自动申请收录，提交第三方网站的项目，或更新已收录的项目
+hide_table_of_contents: true
+pagination_prev: null
+pagination_next: null
+custom_edit_url: null
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ImagePreview from '@site/src/components/ExtensionIndex/ImagePreview';
+
+<div className="extension-submission">
+
+先在[社区扩展列表](../extensions.mdx)中搜索项目名，若[收录申请](https://github.com/CraftEngine-Community/craftengine-extension-indexes/issues?q=is%3Aissue+is%3Aopen+-label%3Arejected)仍在审核中，请在对应的 Issue 下补充信息
+
+<Tabs queryString="method">
+<TabItem value="topics" label="GitHub 自动索引">
+
+1. 打开公开的 GitHub 仓库，点击 **About** 旁的齿轮
+2. 在 **Topics** 中添加 [`craftengine-extension`](https://github.com/topics/craftengine-extension)
+3. 按需添加类型标签并保存，例如附带资源包的插件可以同时添加 `plugin` 和 `resourcepack`
+
+保存后无需填表，机器人每天扫描 GitHub Topics，自动为新项目创建审核 Issue，审核通过后即可在社区扩展列表中查看
+
+</TabItem>
+<TabItem value="manual" label="第三方网站">
+
+[收录申请表](https://github.com/CraftEngine-Community/craftengine-extension-indexes/issues/new?template=add-extension.yml)仅用于第三方网站上的项目，公开的 GitHub 仓库请通过 **GitHub Topics** 申请收录
+
+1. 在 **Source** 填写项目页面的 HTTPS 链接，在 **Name** 填写项目名称
+2. **Types** 选填，多个类型 ID 用逗号分隔，例如附带资源包的 CE 包填 `resourcepack, craftengine-pack`，留空显示为「无分类」
+3. 如需添加翻译，可参照下方「自定义项目展示」中的示例，在 **Translations** 中填写 JSON
+4. 提交 Issue 等待审核
+
+</TabItem>
+</Tabs>
+
+| 类型 | [GitHub 话题或 Types 中的 ID](https://github.com/CraftEngine-Community/craftengine-extension-indexes/blob/main/types.json) |
+| --- | --- |
+| 插件 | `plugin` |
+| 资源包 | `resourcepack` |
+| CE 包（CraftEngine 包） | `craftengine-pack` |
+| 工具 | `tool` |
+| 付费 | `paid` |
+
+<details>
+<summary>自动更新、修改与删除</summary>
+
+GitHub 项目可在仓库的 **About** 中修改类型标签（**Topics**）或简介（**Description**），如需更新展示名称、翻译或图片，请修改默认分支根目录下的 `craftengine-extension.json`
+
+机器人每天检查所有已收录的 GitHub 仓库，包括手动收录的项目
+
+- 如果与人工修改不冲突，类型变更和字段删除会自动同步
+- 仓库改名、转移、新增或替换内容，以及与人工修改冲突的变更都会触发复审，相关字段在审核通过前保留原值
+
+无论项目来自 GitHub 还是第三方网站，任何人都可以在[社区扩展列表](../extensions.mdx)中打开项目详情，申请修改或删除
+
+- 如需更正信息或更新第三方网站上的项目，请选择**修改**
+- 如需移除条目，请选择**删除**并填写原因
+
+</details>
+
+<details>
+<summary>自定义项目展示</summary>
+
+GitHub 项目可在仓库默认分支的根目录下添加 `craftengine-extension.json`，使用 UTF-8 编码，文件不超过 16 KiB，所有字段均可选
+
+```json
+{
+  "name": { "en": "Paper Lanterns", "zh-Hans": "纸灯笼" },
+  "author": { "en": "Starlight Studio", "zh-Hans": "星光工坊" },
+  "accent": "#E78C32",
+  "icon": "assets/lantern.png",
+  "background": "assets/lanterns.webp"
+}
+```
+
+图片和 `craftengine-extension.json` 必须位于**同一仓库的默认分支**
+
+`icon` 和 `background` 只填相对于仓库根目录的路径，**不支持任何 URL**，包括同一仓库的 GitHub 文件链接和 Raw 链接
+
+名称、署名和简介可按语言填写 `en`（英文）和 `zh-Hans`（简体中文），直接填字符串按英文处理
+
+| 字段 | 卡片建议 | 宽度上限 |
+| --- | ---: | ---: |
+| 名称 `name` | 11 个汉字 | 120 |
+| 署名 `author` | 9 个汉字 | 100 |
+| 简介 `description` | 36 个汉字 | 500 |
+
+每种语言单独计宽，英文字母计 1，汉字通常计 2，超限会截短
+
+在收录或修改表单的 **Translations** 栏填写 JSON，修改时请一并填入想保留的已有译文
+
+```json
+{
+  "name": { "zh-Hans": "纸灯笼" },
+  "author": { "zh-Hans": "星光工坊" },
+  "description": { "en": "Adds eight craftable lanterns that light up at dusk." }
+}
+```
+
+同一字段的译文优先使用表单内容，其次使用仓库配置，缺少当前语言的译文时依次显示英文和原文
+
+在 `discord` 和 `qq` 填官方邀请链接，QQ 也可以填群号，写法见[完整示例](https://github.com/CraftEngine-Community/craftengine-extension-indexes/blob/main/README.zh-CN.md#自定义展示)
+
+表单里填写的社群信息优先于仓库配置
+
+</details>
+
+<details>
+<summary>图标和背景图要求</summary>
+
+- 图片须保存在项目仓库的默认分支上，支持 PNG、JPEG 和 WebP
+- `icon` 和 `background` 填写相对仓库根目录的路径，如 `assets/lantern.png`，不要填 `/assets/lantern.png`、`./assets/lantern.png` 或 URL
+- 图标为正方形，边长 128–1024 像素，原图最大 5 MiB，推荐 **256 × 256 像素**
+- 背景图宽 700–2800 像素，高 200–800 像素，宽高比为 3∶1 至 4∶1，原图最大 10 MiB
+- 背景图推荐 **2100 × 600 像素**，请将主体放在中央，方便列表和网格居中裁剪
+
+索引会在审核前将 PNG 和 JPEG 按原尺寸自动转为 WebP，图标采用无损编码
+
+发布时图标最大 1 MiB，背景图最大 2 MiB，图片被跳过时可在申请 Issue 中查看原因
+
+<ImagePreview />
+
+</details>
+
+</div>

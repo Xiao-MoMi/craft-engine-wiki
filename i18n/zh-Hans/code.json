@@ -1,4 +1,266 @@
 {
+  "extensions.edit": {
+    "message": "修改",
+    "description": "社区扩展条目的修改入口"
+  },
+  "extensions.longForm": {
+    "message": "以下内容未能自动填写，请复制到修改表单的同名字段",
+    "description": "扩展信息超过编辑链接的长度限制时显示的提示"
+  },
+  "extensions.search": {
+    "message": "搜索项目…",
+    "description": "搜索社区扩展中的项目"
+  },
+  "extensions.filter": {
+    "message": "筛选",
+    "description": "扩展类型多选筛选器"
+  },
+  "extensions.noMatches": {
+    "message": "没有符合条件的项目",
+    "description": "没有匹配的项目"
+  },
+  "extensions.reset": {
+    "message": "清空搜索和筛选",
+    "description": "重置扩展列表"
+  },
+  "extensions.loading": {
+    "message": "正在加载社区扩展…",
+    "description": "社区扩展列表加载状态"
+  },
+  "extensions.empty": {
+    "message": "暂未收录任何项目",
+    "description": "社区扩展尚未收录任何项目"
+  },
+  "extensions.noDescription": {
+    "message": "暂无简介"
+  },
+  "extensions.close": {
+    "message": "关闭",
+    "description": "关闭扩展详情"
+  },
+  "extensions.copyQQ": {
+    "message": "复制 QQ 群号",
+    "description": "复制扩展的 QQ 群号码"
+  },
+  "extensions.website": {
+    "message": "项目主页"
+  },
+  "extensions.externalTitle": {
+    "message": "即将离开 CraftEngine Wiki"
+  },
+  "extensions.disclaimer": {
+    "message": "站外内容由第三方提供，下载前请确认来源可信"
+  },
+  "extensions.inviteDisclaimer": {
+    "message": "该社群由第三方管理，加入前请核实邀请来源"
+  },
+  "extensions.cancel": {
+    "message": "取消"
+  },
+  "extensions.continue": {
+    "message": "继续访问"
+  },
+  "extensions.refresh": {
+    "message": "刷新扩展列表"
+  },
+  "extensions.refreshed": {
+    "message": "扩展列表已刷新"
+  },
+  "extensions.stale": {
+    "message": "刷新失败，仍显示上次加载的内容"
+  },
+  "extensions.remove": {
+    "message": "删除"
+  },
+  "extensions.pageNavigation": {
+    "message": "扩展分页"
+  },
+  "extensions.pagePrevious": {
+    "message": "上一页"
+  },
+  "extensions.pageNext": {
+    "message": "下一页"
+  },
+  "extensions.pageNumber": {
+    "message": "第 {page} 页"
+  },
+  "extensions.pageSize": {
+    "message": "每页显示的项目数量"
+  },
+  "extensions.pageSizeOption": {
+    "message": "每页 {size} 项"
+  },
+  "extensions.external": {
+    "message": "第三方平台"
+  },
+  "extensions.types": {
+    "message": "类型"
+  },
+  "extensions.uncategorized": {
+    "message": "无分类"
+  },
+  "extensions.match": {
+    "message": "类型匹配方式"
+  },
+  "extensions.any": {
+    "message": "任一"
+  },
+  "extensions.every": {
+    "message": "全部"
+  },
+  "extensions.source": {
+    "message": "来源"
+  },
+  "extensions.author": {
+    "message": "作者"
+  },
+  "extensions.searchAuthors": {
+    "message": "搜索作者…"
+  },
+  "extensions.noAuthors": {
+    "message": "没有找到作者"
+  },
+  "extensions.less": {
+    "message": "收起"
+  },
+  "extensions.more": {
+    "message": "再显示 {count} 位"
+  },
+  "extensions.by": {
+    "message": "·"
+  },
+  "extensions.exclude": {
+    "message": "排除 {label}"
+  },
+  "extensions.list": {
+    "message": "列表视图"
+  },
+  "extensions.gallery": {
+    "message": "网格视图"
+  },
+  "extensions.clear": {
+    "message": "重置"
+  },
+  "extensions.sort": {
+    "message": "排序"
+  },
+  "extensions.nameSort": {
+    "message": "按名称"
+  },
+  "extensions.newest": {
+    "message": "最新提交"
+  },
+  "extensions.oldest": {
+    "message": "最早提交"
+  },
+  "extensions.viewResults": {
+    "message": "查看结果"
+  },
+  "extensions.unavailable": {
+    "message": "暂时无法获取社区扩展数据"
+  },
+  "extensions.unsupported": {
+    "message": "请更新浏览器后查看社区扩展"
+  },
+  "extensions.preview.title": {
+    "message": "本地预览"
+  },
+  "extensions.preview.icon": {
+    "message": "选择图标"
+  },
+  "extensions.preview.background": {
+    "message": "选择背景图"
+  },
+  "extensions.preview.removeIcon": {
+    "message": "移除图标"
+  },
+  "extensions.preview.removeBackground": {
+    "message": "移除背景图"
+  },
+  "extensions.preview.single": {
+    "message": "每次请只拖入一张图片"
+  },
+  "extensions.preview.tooLarge": {
+    "message": "原图过大，请选择不超过 {limit} MiB 的图片"
+  },
+  "extensions.preview.invalidImage": {
+    "message": "无法读取图片，请选择有效的 PNG、JPEG 或 WebP 文件，并确认扩展名与格式一致"
+  },
+  "extensions.preview.iconDimensions": {
+    "message": "所选图标为 {width} × {height} 像素，请使用边长 128–1024 像素的正方形图片"
+  },
+  "extensions.preview.backgroundDimensions": {
+    "message": "所选背景图为 {width} × {height} 像素，请使用宽 700–2800 像素、高 200–800 像素且宽高比为 3∶1 至 4∶1 的图片"
+  },
+  "extensions.preview.resourcePack": {
+    "message": "资源包"
+  },
+  "extensions.preview.cePack": {
+    "message": "CE 包"
+  },
+  "extensions.preview.name": {
+    "message": "纸灯笼"
+  },
+  "extensions.preview.author": {
+    "message": "星光工坊"
+  },
+  "extensions.preview.description": {
+    "message": "新增八款可合成的灯笼，入夜时自动亮起"
+  },
+  "extensions.preview.width": {
+    "message": "预览宽度"
+  },
+  "extensions.preview.reset": {
+    "message": "恢复列表实际宽度"
+  },
+  "extensions.preview.plugin": {
+    "message": "插件"
+  },
+  "extensions.preview.chests": {
+    "message": "一键入箱"
+  },
+  "extensions.preview.chestsAuthor": {
+    "message": "橡木工坊"
+  },
+  "extensions.preview.chestsDescription": {
+    "message": "一键将背包里的物品分类存入附近的箱子"
+  },
+  "extensions.preview.palms": {
+    "message": "棕榈木系列"
+  },
+  "extensions.preview.palmsAuthor": {
+    "message": "南岛"
+  },
+  "extensions.preview.palmsDescription": {
+    "message": "用棕榈原木制作木板、楼梯和栅栏"
+  },
+  "extensions.preview.ores": {
+    "message": "黄玉矿脉"
+  },
+  "extensions.preview.oresAuthor": {
+    "message": "深岩"
+  },
+  "extensions.preview.oresDescription": {
+    "message": "为石头和深板岩中的黄玉矿石替换纹理"
+  },
+  "extensions.preview.bricks": {
+    "message": "窑烧砖瓦"
+  },
+  "extensions.preview.bricksAuthor": {
+    "message": "红陶"
+  },
+  "extensions.preview.bricksDescription": {
+    "message": "用黏土烧制六种颜色的砖瓦，铺设屋顶和墙面"
+  },
+  "extensions.preview.leaves": {
+    "message": "四季树叶"
+  },
+  "extensions.preview.leavesAuthor": {
+    "message": "林间工坊"
+  },
+  "extensions.preview.leavesDescription": {
+    "message": "橡树叶在秋天变成金色，来年春天再长出新叶"
+  },
   "minecraftWindow.inventory": {
     "message": "物品栏",
     "description": "Minecraft 容器的玩家物品栏标题"
