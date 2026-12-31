@@ -278,7 +278,7 @@ async function readMedia(response: Response, field: 'icon' | 'background') {
       ? width === height && width >= 128 && width <= 1024
       : width >= 700 && width <= 2800 && height >= 200 && height <= 800 && width >= 3 * height && width <= 4 * height;
     if (!valid) throw new Error('Invalid image dimensions');
-    return url;
+    return {image, size: bytes.byteLength + width * height * 4};
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;

@@ -5,8 +5,9 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {FaDiscord, FaGithub, FaQq} from 'react-icons/fa';
 import {FiArrowUpRight, FiBox, FiCheck, FiCloudOff, FiCopy, FiEdit3, FiGlobe, FiTrash2, FiUser, FiX} from 'react-icons/fi';
 import {TbReload} from 'react-icons/tb';
-import {communityFor, editLink, fetchCatalog, fetchMedia, projectText, removalLink,
+import {communityFor, editLink, fetchCatalog, projectText, removalLink,
   type Catalog, type Extension} from './catalog';
+import useMedia from './useMedia';
 import Browse from './Browse';
 import TypeIcon, {typeLabel, untyped} from './TypeIcon';
 import styles from './styles.module.css';
@@ -14,29 +15,6 @@ import styles from './styles.module.css';
 const refreshInterval = 5 * 60 * 1000;
 const refreshCooldown = 5000;
 const cachedCatalogs = new Map<string, Catalog>();
-
-function useMedia(entry: Extension, field: 'icon' | 'background') {
-  const {i18n: {currentLocale}} = useDocusaurusContext();
-  const path = entry.display?.[field];
-  const [image, setImage] = useState<{path: string; url: string | null}>();
-  useEffect(() => {
-    if (!path) return;
-    const controller = new AbortController();
-    let loaded: string | undefined;
-    fetchMedia(path, field, controller.signal, currentLocale).then(url => {
-      if (controller.signal.aborted) return URL.revokeObjectURL(url);
-      loaded = url;
-      setImage({path, url});
-    }).catch(() => {
-      if (!controller.signal.aborted) setImage({path, url: null});
-    });
-    return () => {
-      controller.abort();
-      if (loaded) URL.revokeObjectURL(loaded);
-    };
-  }, [path, field, currentLocale]);
-  return image?.path === path ? image?.url : undefined;
-}
 
 function ProjectIcon({entry}: {entry: Extension}) {
   const image = useMedia(entry, 'icon');
