@@ -143,136 +143,74 @@ long_list: !!LongList [1,2,3]
 double_list: !!DoubleList [1,2,3]
 ```
 
-### 子包
+### 内容包与子包
 
-子包可以根据服务器版本选择性加载配置，也可以用于集中管理同一包的不同变体。
+可以在 `resources/` 下用文件夹给多个独立包分组。CraftEngine 递归查找，遇到 `pack.yml` 或 `configuration/`、`resourcepack/`、`script/`、`blueprint/` 中任一目录时，就将当前目录视为一个包，停止向下查找。ZIP 根目录也需满足这一条件。以 `.` 开头的目录和 ZIP 会被忽略。其他插件也可以通过 API 提供外部包。
 
-```yaml
-# pack.yml
-author: XiaoMoMi
-version: 0.0.1
-description: CraftEngine 默认资产
-namespace: default
-subpacks:
-  $$>=1.21.4:
-    pack_a: true
-  $$<1.21.4:
-    pack_b: true
-  pack_c: true
-  pack_d: false
-```
+下例将 `base` 和 `machines` 两个包放在 `workshop/` 分组中。机械包依赖基础包，并根据游戏版本选择不同的贴图和模型。
 
 <PluginFileTree
+  title="resources"
   initialTreeData={[
     {
-      id: "resources",
-      name: "resources",
+      id: "workshop", name: "workshop", isOpen: true,
       children: [
         {
-          id: "default",
-          name: "default",
+          id: "base", name: "base",
           children: [
+            { id: "base-meta", name: "pack.yml", isLeaf: true },
+            { id: "base-config", name: "configuration", children: [] },
+          ]
+        },
+        {
+          id: "machines", name: "machines", isOpen: true,
+          children: [
+            { id: "machines-meta", name: "pack.yml", isLeaf: true },
+            { id: "machines-config", name: "configuration", children: [] },
             {
-              id: "configuration_1",
-              name: "configuration",
+              id: "subpacks", name: "subpacks", isOpen: true,
               children: [
+                { id: "modern", name: "modern", children: [
+                  { id: "modern-assets", name: "resourcepack", children: [] },
+                ] },
+                { id: "legacy", name: "legacy", children: [
+                  { id: "legacy-assets", name: "resourcepack", children: [] },
+                ] },
               ]
-            },
-            {
-              id: "resourcepack_1",
-              name: "resourcepack",
-              children: [
-              ]
-            },
-            {
-              id: "subpacks",
-              name: "subpacks",
-              children: [
-                {
-                  id: "pack_a",
-                  name: "pack_a",
-                  children: [
-                    {
-                      id: "configuration_2",
-                      name: "configuration",
-                      children: [
-                        
-                      ]
-                    },
-                    {
-                      id: "resourcepack_2",
-                      name: "resourcepack",
-                      children: [
-                        
-                      ]
-                    },
-                  ]
-                },
-                {
-                  id: "pack_b",
-                  name: "pack_b",
-                  children: [
-                    {
-                      id: "configuration_3",
-                      name: "configuration",
-                      children: [
-                      ]
-                    },
-                    {
-                      id: "resourcepack_3",
-                      name: "resourcepack",
-                      children: [
-                      ]
-                    },
-                  ]
-                },
-                {
-                  id: "pack_c",
-                  name: "pack_c",
-                  children: [
-                    {
-                      id: "configuration_4",
-                      name: "configuration",
-                      children: [
-                      ]
-                    },
-                    {
-                      id: "resourcepack_4",
-                      name: "resourcepack",
-                      children: [
-                      ]
-                    },
-                  ]
-                },
-                {
-                  id: "pack_d",
-                  name: "pack_d",
-                  children: [
-                    {
-                      id: "configuration_5",
-                      name: "configuration",
-                      children: [
-                      ]
-                    },
-                    {
-                      id: "resourcepack_5",
-                      name: "resourcepack",
-                      children: [
-                        
-                      ]
-                    },
-                  ]
-                }
-              ]
-            },
-            {
-                id: "pack.yml",
-                name: "pack.yml",
-                isLeaf: true,
             },
           ]
-        }
+        },
       ]
     },
   ]}
 />
+
+```yaml
+# resources/workshop/machines/pack.yml
+id: machines
+namespace: workshop
+version: '1.0'
+enable: true
+dependencies:
+  base: '>=1.2'
+requirements:
+  minecraft: '>=1.21'
+  plugins:
+    CraftEngine: '>=27.1'
+    CraftEngineRedstone: '*'
+subpacks:
+  $$>=1.21.4:
+    modern: true
+  $$fallback:
+    legacy: true
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 命令和依赖使用的包 ID，默认取目录名或去掉 `.zip` 的文件名。不同分组下的同名目录可以指定不同 ID。 |
+| `namespace` | 包内资源的默认命名空间，与 `id` 相互独立。 |
+| `dependencies` | 先加载 `base`，要求其版本至少为 1.2。不限版本时可写 `dependencies: [base]`。 |
+| `requirements` | 检查游戏和服务器插件版本。`'*'` 表示需要安装该插件，版本不限。 |
+| `subpacks` | Minecraft 1.21.4 及以上版本加载 `subpacks/modern/`，更早的版本加载 `subpacks/legacy/`。子包与主包共用 ID 和命名空间。 |
+
+依赖或版本不满足时，CraftEngine 会跳过该包，保留原有的 `enable` 设置。修改后可用 `/ce resource check` 预检，再用 `/ce reload all` 应用更改。

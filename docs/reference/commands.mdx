@@ -262,43 +262,61 @@ Get or set a world option. `value` is `true`/`false`/`default`; omit to query th
 
 ## Resource Commands
 
+Use `/ce resource` to manage [server packs](../configuration.mdx#packs-and-subpacks). The default permission is `ce.command.admin.resource`. Pack IDs are case-sensitive and come from `pack.yml`. If `id` is omitted, use the folder name or ZIP filename without `.zip`.
+
 ### resource list
 
-`/ce resource list`
+`/ce resource list (page)`
 
-List all packs under the `resources` folder (with enabled/disabled state).
+List local and external packs from the last scan, 10 per page. Each entry shows its status and source. Skipped entries show why they were blocked, conflicted or invalid.
 
-![](/img/commands_17.png)
+### resource info
+
+`/ce resource info [pack-id]`
+
+Inspect a pack's path, version, namespace, status, requirements, dependencies and subpacks. For example, `/ce resource info machines` shows what the machines pack needs to load.
+
+### resource tree
+
+`/ce resource tree [pack-id]`
+
+Show which packs depend directly or indirectly on this pack. Run `/ce resource tree base` before disabling `base` to see which packs could be affected.
+
+### resource check
+
+`/ce resource check`
+
+Rescan files on disk for issues with pack metadata, dependencies, versions, subpack paths, syntax and conflicting resources. The running configuration stays unchanged. After fixing errors, run `/ce reload all` to apply your changes.
 
 ### resource enable
 
-`/ce resource enable [pack]`
+`/ce resource enable [pack-id]`
 
-Enable the specified resource pack (writes to its `pack.yml`).
+Set `enable: true` in the local directory or ZIP's `pack.yml`. External packs are read-only. Run `/ce reload all` to apply the change.
 
 ### resource disable
 
-`/ce resource disable [pack]`
+`/ce resource disable [pack-id]`
 
-Disable the specified resource pack.
+Set `enable: false` in the local pack and list affected active dependents. Their own settings stay intact. Run `/ce reload all` to apply the change.
 
 ### resource create
 
 `/ce resource create [pack] (namespace) (author) (description)`
 
-Create a new resource pack skeleton. Uses the pack name as the namespace if none is specified.
+Create a pack directory under `resources/`. The pack name doubles as the default namespace. If it contains uppercase letters or other invalid namespace characters, specify a namespace, e.g. `/ce resource create Workshop workshop`.
 
 ### resource save-default
 
-`/ce resource save-default [path]`
+`/ce resource save-default (path)`
 
-Regenerate built-in default resources. Available paths: `/default_assets`, `/default_feature_populator`, `/default_templates`, `/internal`, `/legacy_armor`, `/remove_shulker_head`.
+Restore missing built-in files while keeping existing files. Omit the path for all defaults or select `/default_assets`, `/default_feature_populator`, `/default_templates`, `/equipment3d`, `/internal`, `/legacy_armor` or `/remove_shulker_head`.
 
 ### resource search
 
 `/ce resource search [type] [resource]`
 
-Find which config file defines a resource. `type` is the resource's config type (e.g., `craftengine:item`, `craftengine:block`) — tab completion lists all searchable types and, after a type is chosen, its registered ids. Prints the file path relative to the `resources` folder; click it to copy the absolute path to the clipboard.
+Find the config file that defines a resource. Tab completion lists searchable types such as `craftengine:item` and `craftengine:block`, then registered resource IDs. Click the path to copy its absolute location.
 
 ## Debug Commands
 

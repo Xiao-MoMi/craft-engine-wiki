@@ -262,43 +262,61 @@ resource-pack:
 
 ## 资源命令
 
+`/ce resource` 用于管理服务端的[内容包](../configuration.mdx#内容包与子包)，默认权限为 `ce.command.admin.resource`。包 ID 区分大小写，取自 `pack.yml` 的 `id`。省略时使用目录名或去掉 `.zip` 的文件名。
+
 ### resource list
 
-`/ce resource list`
+`/ce resource list (页码)`
 
-列出 `resources` 文件夹下所有包（含启用/禁用状态）。
+查看上次扫描发现的本地包和外部包，每页 10 条。列表显示来源和状态，遇到依赖阻塞、ID 冲突或无效包时会说明原因。
 
-![](/img/i18n/zh-Hans/commands_17.png)
+### resource info
+
+`/ce resource info [包ID]`
+
+查看包的路径、版本、命名空间、状态、环境要求、依赖和子包。例如用 `/ce resource info machines` 查看机械包需要哪些依赖。
+
+### resource tree
+
+`/ce resource tree [包ID]`
+
+查看哪些包直接或间接依赖这个包。例如停用基础包前，用 `/ce resource tree base` 查看可能受影响的包。
+
+### resource check
+
+`/ce resource check`
+
+重新扫描磁盘文件，预检包信息、依赖、版本、子包路径、文件语法和资源冲突。预检保留当前运行状态，修复问题后用 `/ce reload all` 应用改动。
 
 ### resource enable
 
-`/ce resource enable [包名]`
+`/ce resource enable [包ID]`
 
-启用指定资源包（写入其 `pack.yml`）。
+向本地目录或 ZIP 中的 `pack.yml` 写入 `enable: true`，执行 `/ce reload all` 后生效。外部包不支持通过命令启停。
 
 ### resource disable
 
-`/ce resource disable [包名]`
+`/ce resource disable [包ID]`
 
-禁用指定资源包。
+向本地包写入 `enable: false`，列出受影响的已启用包，保留这些包自身的开关。执行 `/ce reload all` 应用改动。
 
 ### resource create
 
 `/ce resource create [包名] (命名空间) (作者) (描述)`
 
-创建新的资源包骨架。未指定命名空间时使用包名作为命名空间。
+在 `resources/` 下创建包目录，默认用包名作为命名空间。包名含中文或大写字母时需另填命名空间，例如 `/ce resource create 机械包 workshop`。
 
 ### resource save-default
 
-`/ce resource save-default [路径]`
+`/ce resource save-default (路径)`
 
-重新生成内置默认资源。可用路径：`/default_assets`、`/default_feature_populator`、`/default_templates`、`/internal`、`/legacy_armor`、`/remove_shulker_head`。
+补齐缺少的内置默认文件，保留已有文件。省略路径时检查全部默认资源，也可指定 `/default_assets`、`/default_feature_populator`、`/default_templates`、`/equipment3d`、`/internal`、`/legacy_armor` 或 `/remove_shulker_head`。
 
 ### resource search
 
 `/ce resource search [类型] [资源]`
 
-查找某个资源配置定义在哪个文件中。`类型` 为资源的配置类型（如 `craftengine:item`、`craftengine:block`）——Tab 补全会列出所有可搜索的类型，选定类型后会列出其已注册的标识符。输出相对于 `resources` 文件夹的文件路径，点击即可复制绝对路径到剪贴板。
+查找资源定义所在的配置文件。Tab 补全会先列出可搜索的类型（如 `craftengine:item`、`craftengine:block`），再列出已注册的资源 ID。点击路径可复制绝对路径。
 
 ## 调试命令
 

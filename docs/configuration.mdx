@@ -143,137 +143,74 @@ long_list: !!LongList [1,2,3]
 double_list: !!DoubleList [1,2,3]
 ```
 
-### Sub Packs
+### Packs and Subpacks
 
-Subpacks enable you to selectively load configurations based on the server version, or conveniently manage packs of a similar type in a unified way.
+Use folders under `resources/` to group independent packs. CraftEngine searches recursively until it finds `pack.yml` or a `configuration/`, `resourcepack/`, `script/` or `blueprint/` directory. ZIPs need one of these at the archive root. Names starting with `.` are skipped. Plugins can also supply external packs through the API.
 
-```yaml
-# pack.yml
-author: XiaoMoMi
-version: 0.0.1
-description: Default Assets for CraftEngine
-namespace: default
-subpacks:
-  $$>=1.21.4:
-    pack_a: true
-  $$<1.21.4:
-    pack_b: true
-  pack_c: true
-  pack_d: false
-```
+In this example, `workshop/` groups two packs. The `machines` pack requires `base` and uses a different set of assets for older Minecraft versions.
 
 <PluginFileTree
   title="resources"
   initialTreeData={[
     {
-      id: "resources",
-      name: "resources",
+      id: "workshop", name: "workshop", isOpen: true,
       children: [
         {
-          id: "default",
-          name: "default",
+          id: "base", name: "base",
           children: [
+            { id: "base-meta", name: "pack.yml", isLeaf: true },
+            { id: "base-config", name: "configuration", children: [] },
+          ]
+        },
+        {
+          id: "machines", name: "machines", isOpen: true,
+          children: [
+            { id: "machines-meta", name: "pack.yml", isLeaf: true },
+            { id: "machines-config", name: "configuration", children: [] },
             {
-              id: "configuration_1",
-              name: "configuration",
+              id: "subpacks", name: "subpacks", isOpen: true,
               children: [
+                { id: "modern", name: "modern", children: [
+                  { id: "modern-assets", name: "resourcepack", children: [] },
+                ] },
+                { id: "legacy", name: "legacy", children: [
+                  { id: "legacy-assets", name: "resourcepack", children: [] },
+                ] },
               ]
-            },
-            {
-              id: "resourcepack_1",
-              name: "resourcepack",
-              children: [
-              ]
-            },
-            {
-              id: "subpacks",
-              name: "subpacks",
-              children: [
-                {
-                  id: "pack_a",
-                  name: "pack_a",
-                  children: [
-                    {
-                      id: "configuration_2",
-                      name: "configuration",
-                      children: [
-                        
-                      ]
-                    },
-                    {
-                      id: "resourcepack_2",
-                      name: "resourcepack",
-                      children: [
-                        
-                      ]
-                    },
-                  ]
-                },
-                {
-                  id: "pack_b",
-                  name: "pack_b",
-                  children: [
-                    {
-                      id: "configuration_3",
-                      name: "configuration",
-                      children: [
-                      ]
-                    },
-                    {
-                      id: "resourcepack_3",
-                      name: "resourcepack",
-                      children: [
-                      ]
-                    },
-                  ]
-                },
-                {
-                  id: "pack_c",
-                  name: "pack_c",
-                  children: [
-                    {
-                      id: "configuration_4",
-                      name: "configuration",
-                      children: [
-                      ]
-                    },
-                    {
-                      id: "resourcepack_4",
-                      name: "resourcepack",
-                      children: [
-                      ]
-                    },
-                  ]
-                },
-                {
-                  id: "pack_d",
-                  name: "pack_d",
-                  children: [
-                    {
-                      id: "configuration_5",
-                      name: "configuration",
-                      children: [
-                      ]
-                    },
-                    {
-                      id: "resourcepack_5",
-                      name: "resourcepack",
-                      children: [
-                        
-                      ]
-                    },
-                  ]
-                }
-              ]
-            },
-            {
-                id: "pack.yml",
-                name: "pack.yml",
-                isLeaf: true,
             },
           ]
-        }
+        },
       ]
     },
   ]}
 />
+
+```yaml
+# resources/workshop/machines/pack.yml
+id: machines
+namespace: workshop
+version: '1.0'
+enable: true
+dependencies:
+  base: '>=1.2'
+requirements:
+  minecraft: '>=1.21'
+  plugins:
+    CraftEngine: '>=27.1'
+    CraftEngineRedstone: '*'
+subpacks:
+  $$>=1.21.4:
+    modern: true
+  $$fallback:
+    legacy: true
+```
+
+| Field | How it works |
+| --- | --- |
+| `id` | Commands and dependencies use this ID. It defaults to the folder name or ZIP filename without `.zip`. Give same-named folders in different groups distinct IDs. |
+| `namespace` | Default namespace for resources inside this pack, independent of `id`. |
+| `dependencies` | Load `base` first and require version 1.2 or later. Use `dependencies: [base]` to accept any version. |
+| `requirements` | Check Minecraft and server plugin versions. `'*'` accepts any installed version of the named plugin. |
+| `subpacks` | Load `subpacks/modern/` on Minecraft 1.21.4 and later, or `subpacks/legacy/` on earlier versions. Both share the main pack’s ID and namespace. |
+
+Unmet requirements block the pack without changing `enable`. Run `/ce resource check` to check the files, then `/ce reload all` to apply changes.
