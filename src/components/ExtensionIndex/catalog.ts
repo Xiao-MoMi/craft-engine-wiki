@@ -3,7 +3,7 @@ import {readBytes, readDetails, readTransport, type DetailRow} from './transport
 const repository = 'CraftEngine-Community/craftengine-extension-indexes';
 const issueUrl = `https://github.com/${repository}/issues/new`;
 
-const githubBase = `https://raw.githubusercontent.com/${repository}/data`;
+const r2Base = 'https://craftengine-extension-indexes.gtemc.net';
 const mirrorBase = 'https://craftengine-extension-indexes.gtemc.cn';
 
 type LocalizedText = Partial<Record<'en' | 'zh-Hans', string>>;
@@ -248,7 +248,7 @@ function parseCatalog(data: Awaited<ReturnType<typeof readTransport>>): Catalog 
 }
 
 export function catalogUrl(locale: string) {
-  return (locale === 'zh-Hans' ? mirrorBase : githubBase) + '/index.bjson';
+  return (locale === 'zh-Hans' ? mirrorBase : r2Base) + '/index.bjson';
 }
 
 async function loadStatic<T>(path: string, locale: string, signal: AbortSignal, decode: (response: Response) => Promise<T>) {
@@ -271,7 +271,7 @@ async function loadStatic<T>(path: string, locale: string, signal: AbortSignal, 
       signal.throwIfAborted();
     }
   }
-  return read(githubBase);
+  return read(r2Base);
 }
 
 export async function fetchCatalog(signal: AbortSignal, locale: string, current?: Catalog): Promise<Catalog> {
