@@ -1,4 +1,4 @@
-import {readBytes, readTransport} from './transport';
+import {readBytes, readDetails, readTransport, type DetailRow} from './transport';
 
 const repository = 'CraftEngine-Community/craftengine-extension-indexes';
 const issueUrl = `https://github.com/${repository}/issues/new`;
@@ -25,17 +25,20 @@ interface Display extends Community, Translations {
   accent?: string;
 }
 
-export interface Extension extends Community {
+export interface Summary {
   issue: number;
   revision: number;
   source: 'github' | 'external';
-  url: string;
   name: string;
   author: string;
-  description: string;
   types: string[];
   translations?: Translations;
   display?: Display;
+}
+
+export interface Extension extends Summary, Community {
+  url: string;
+  description: string;
 }
 
 function isMediaPath(path: unknown): path is string {
@@ -67,21 +70,23 @@ export function communityFor(entry: Extension) {
   return {discord, qq: number ? undefined : qq, number};
 }
 
-export function projectText(entry: Extension, locale: string) {
+export function projectText(entry: Summary & {description?: string}, locale: string) {
   const language = locale === 'zh-Hans' ? 'zh-Hans' : 'en';
   const text = (field: keyof Translations) => {
     const manual = entry.translations?.[field];
     const repository = entry.display?.[field];
-    return manual?.[language] || repository?.[language] || manual?.en || repository?.en || entry[field];
+    return manual?.[language] || repository?.[language] || manual?.en || repository?.en || entry[field] || '';
   };
   return {name: text('name'), author: text('author'), description: text('description')};
 }
 
 export interface Catalog {
-  version: 1;
   updatedAt: string;
   types: Record<string, Record<string, string>>;
-  entries: Extension[];
+  entries: Summary[];
+  inline: Map<number, Extension>;
+  chunks: Map<number, string>;
+  searchHash: string;
 }
 
 export function editLink(entry: Extension) {
@@ -193,42 +198,57 @@ function projectKey({source, url}: Extension) {
   }
 }
 
-function parseCatalog(data: Catalog): Catalog {
-  if (data?.version !== 1 || !Number.isFinite(Date.parse(data.updatedAt)) ||
-      !Array.isArray(data.entries) || !data.types || typeof data.types !== 'object' || Array.isArray(data.types) ||
-      !Object.keys(data.types).length || !Object.entries(data.types).every(([key, labels]) =>
-        key !== 'craftengine-extension' && /^[a-z0-9][a-z0-9-]{0,49}$/.test(key) &&
-        cleanText(labels?.en, 80) && cleanText(labels?.['zh-Hans'], 80))) {
-    throw new Error('Invalid extension index');
-  }
-  const ids = new Set<number>();
+// The manifest is enough for facets and sorting. A card only receives a URL
+// and clickable links once its own detail row has been checked.
+function hydrate(summaries: Summary[], rows: DetailRow[]) {
+  const byIssue = new Map(summaries.map(entry => [entry.issue, entry]));
+  const result = new Map<number, Extension>();
   const projects = new Set<string>();
-  const entries: Extension[] = [];
-  for (const entry of data.entries) {
-    if (!entry || !Number.isSafeInteger(entry.issue) || entry.issue < 1 || ids.has(entry.issue) ||
-        !Number.isSafeInteger(entry.revision) || entry.revision < 1) continue;
-    const name = listingText(entry.name, limits.name);
+  for (const row of rows) {
+    const base = byIssue.get(row.issue);
+    if (!base || base.revision !== row.revision) throw new Error('Mismatched extension revision');
+    byIssue.delete(row.issue);
+    const translations = cleanTranslations({...base.translations, description: row.manualDescription});
+    const display = base.source === 'github' ? cleanDisplay({
+      ...base.display, description: row.displayDescription, icon: row.icon, background: row.background,
+      accent: row.accent, discord: row.displayDiscord, qq: row.displayQQ,
+    }) : {};
+    const entry = {
+      ...base, url: row.url, description: listingText(row.description, limits.description),
+      ...cleanCommunity(row), translations: Object.keys(translations).length ? translations : undefined,
+      display: Object.keys(display).length ? display : undefined,
+    };
     const key = projectKey(entry);
-    if (!name || !key || projects.has(key)) continue;
-    ids.add(entry.issue);
+    if (!key || projects.has(key)) throw new Error('Invalid extension URL');
     projects.add(key);
-
-    const types = Array.isArray(entry.types)
-      ? entry.types.filter(type => typeof type === 'string' && Object.hasOwn(data.types, type)) : [];
-    const translations = cleanTranslations(entry.translations);
-    const display = entry.source === 'github' && entry.display ? cleanDisplay(entry.display) : {};
-    entries.push({
-      issue: entry.issue, revision: entry.revision, source: entry.source, url: entry.url, name,
-      author: listingText(entry.author, limits.author),
-      description: listingText(entry.description, limits.description),
-      types: [...new Set(types)],
-      ...cleanCommunity(entry),
-      ...(Object.keys(translations).length && {translations}),
-      ...(Object.keys(display).length && {display}),
-    });
+    result.set(entry.issue, entry);
   }
-  if (data.entries.length && !entries.length) throw new Error('No valid extension entries');
-  return {...data, entries};
+  if (byIssue.size) throw new Error('Incomplete extension data');
+  return result;
+}
+
+function parseCatalog(data: Awaited<ReturnType<typeof readTransport>>): Catalog {
+  const {types, chunks} = data;
+  if (!Object.keys(types).length || !Object.entries(types).every(([key, labels]) =>
+    key !== 'craftengine-extension' && /^[a-z0-9][a-z0-9-]{0,49}$/.test(key) &&
+    cleanText(labels.en, 80) && cleanText(labels['zh-Hans'], 80))) {
+    throw new Error('Invalid extension types');
+  }
+  const entries = data.entries.map(entry => {
+    const name = listingText(entry.name, limits.name);
+    if (!name) throw new Error('Invalid extension name');
+    return {
+      ...entry, name, author: listingText(entry.author, limits.author), types: [...new Set(entry.types)],
+      translations: cleanTranslations(entry.translations),
+      display: entry.source === 'github' ? cleanTranslations(entry.display) : undefined,
+    };
+  });
+  const inline = hydrate(entries.filter(entry => !chunks.has(entry.issue)), data.inline);
+  return {...data, entries, inline};
+}
+
+export function catalogUrl(locale: string) {
+  return (locale === 'zh-Hans' ? mirrorBase : githubBase) + '/index.bjson';
 }
 
 async function loadStatic<T>(path: string, locale: string, signal: AbortSignal, decode: (response: Response) => Promise<T>) {
@@ -236,7 +256,7 @@ async function loadStatic<T>(path: string, locale: string, signal: AbortSignal, 
     signal.throwIfAborted();
     const response = await fetch(`${base}/${path}`, {
       cache: path === 'index.bjson' ? 'no-cache' : 'default',
-      credentials: 'omit',
+      credentials: path === 'index.bjson' ? 'same-origin' : 'omit',
       referrerPolicy: 'no-referrer',
       redirect: 'error',
       signal: AbortSignal.any([signal, AbortSignal.timeout(path === 'index.bjson' ? 4000 : 12000)]),
@@ -258,6 +278,31 @@ export async function fetchCatalog(signal: AbortSignal, locale: string, current?
   if (typeof DecompressionStream === 'undefined') throw new Error('Decompression is unavailable');
   const result = await loadStatic('index.bjson', locale, signal, async response => parseCatalog(await readTransport(response)));
   if (current && Date.parse(current.updatedAt) >= Date.parse(result.updatedAt)) return current;
+  return result;
+}
+
+export function fetchSearch(catalog: Catalog, signal: AbortSignal, locale: string) {
+  const hash = catalog.searchHash;
+  const expected = catalog.entries.filter(entry => catalog.chunks.has(entry.issue));
+  return loadStatic(`chunks/${hash}.bjson`, locale, signal, async response =>
+    hydrate(expected, await readDetails(response, hash, expected.length)));
+}
+
+export async function fetchDetails(catalog: Catalog, hashes: string[], signal: AbortSignal, locale: string) {
+  // Filters can put otherwise distant projects on the same page.
+  const groups = new Map(hashes.map(hash => [hash, [] as Summary[]]));
+  for (const entry of catalog.entries) groups.get(catalog.chunks.get(entry.issue) ?? '')?.push(entry);
+  const queue = groups.entries();
+  const result = new Map<number, Extension>();
+  async function worker() {
+    for (const [hash, expected] of queue) {
+      if (!expected.length) throw new Error('Unknown extension chunk');
+      const entries = await loadStatic(`chunks/${hash}.bjson`, locale, signal, async response =>
+        hydrate(expected, await readDetails(response, hash, expected.length)));
+      for (const [issue, entry] of entries) result.set(issue, entry);
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(4, groups.size)}, worker));
   return result;
 }
 

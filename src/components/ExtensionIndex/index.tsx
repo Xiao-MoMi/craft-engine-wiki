@@ -1,10 +1,11 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import Head from '@docusaurus/Head';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {FaDiscord, FaGithub, FaQq} from 'react-icons/fa';
 import {FiArrowUpRight, FiCheck, FiCopy, FiEdit3, FiGlobe, FiTrash2} from 'react-icons/fi';
-import {communityFor, editLink, fetchCatalog, projectText, removalLink,
+import {catalogUrl, communityFor, editLink, fetchCatalog, projectText, removalLink,
   type Catalog, type Extension} from './catalog';
 import useNearViewport from '../../utils/useNearViewport';
 import useMedia, {retryFailedMedia} from './useMedia';
@@ -175,27 +176,35 @@ function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) 
   );
 }
 
-function Directory({catalog, title, refresh}: {catalog?: Catalog; title: string; refresh: React.ReactNode}) {
+function Directory({catalog, title, refresh, onStale}: {
+  catalog?: Catalog; title: string; refresh: React.ReactNode; onStale: () => void;
+}) {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  const [activeIssue, setActiveIssue] = useState<number | null>(null);
-  const active = activeIssue === null ? null : catalog?.entries.find(entry => entry.issue === activeIssue);
+  const [active, setActive] = useState<{entry: Extension; catalog?: Catalog} | null>(null);
   const label = (key: string) => typeLabel(key, catalog?.types ?? {}, currentLocale);
 
   return (
     <>
-      <Browse catalog={catalog} title={title} refresh={refresh}>
+      <Browse catalog={catalog} title={title} refresh={refresh} onStale={onStale}>
         {entry => (
-          <ProjectRow entry={entry} label={label} onOpen={() => setActiveIssue(entry.issue)} />
+          <ProjectRow entry={entry} label={label} onOpen={() => setActive({entry, catalog})} />
         )}
       </Browse>
-      {active && <Details entry={active} label={label} onClose={() => setActiveIssue(null)} />}
+      {active && active.catalog === catalog && <Details entry={active.entry} label={label} onClose={() => setActive(null)} />}
     </>
   );
 }
 
 export default function ExtensionIndex() {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  return <LocalizedIndex key={currentLocale} locale={currentLocale} />;
+  return (
+    <>
+      <Head>
+        <link rel="preload" as="fetch" href={catalogUrl(currentLocale)} crossOrigin="anonymous" referrerPolicy="no-referrer" />
+      </Head>
+      <LocalizedIndex key={currentLocale} locale={currentLocale} />
+    </>
+  );
 }
 
 function LocalizedIndex({locale}: {locale: string}) {
@@ -337,7 +346,7 @@ function LocalizedIndex({locale}: {locale: string}) {
             <p>{translate({id: 'extensions.unsupported', message: 'Please update your browser to view extensions.'})}</p>
           )}
         </div>
-      ) : <Directory catalog={catalog} title={metadata.title} refresh={control} />}
+      ) : <Directory catalog={catalog} title={metadata.title} refresh={control} onStale={refresh} />}
     </div>
   );
 }

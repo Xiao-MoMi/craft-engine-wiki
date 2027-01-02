@@ -1,4 +1,4 @@
-import type {Catalog, Extension} from './catalog';
+import type {Catalog, Summary} from './catalog';
 
 const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true});
 
@@ -32,8 +32,7 @@ function reader(buffer: ArrayBuffer) {
       : width === 2 ? data.getUint16(offset, true)
       : width === 4 ? data.getUint32(offset, true)
       : Number(data.getBigUint64(offset, true));
-    // Oversized IDs can be rejected per row. Byte lengths must always be exact.
-    if (kind !== 4 && !Number.isSafeInteger(n)) invalid();
+    if (!Number.isSafeInteger(n)) invalid();
     offset += width;
     return n;
   }
@@ -60,12 +59,22 @@ function reader(buffer: ArrayBuffer) {
     if (offset + size !== buffer.byteLength) invalid();
   }
 
-  return {root, text, array, integer: () => value(4), done: () => offset === buffer.byteLength};
+  function tuple<T>(read: () => T) {
+    const size = value(32);
+    const end = offset + size;
+    const row = read();
+    if (offset !== end) invalid();
+    return row;
+  }
+
+  return {root, text, array, tuple, integer: () => value(4), done: () => offset === buffer.byteLength};
 }
 
-function translations(columns: string[][], row: number) {
-  const result: NonNullable<Extension['translations']> = {};
-  for (const [i, key] of (['name', 'author', 'description'] as const).entries()) {
+type Reader = ReturnType<typeof reader>;
+
+function names(columns: string[][], row: number) {
+  const result: NonNullable<Summary['translations']> = {};
+  for (const [i, key] of (['name', 'author'] as const).entries()) {
     const en = columns[2 * i][row];
     const zh = columns[2 * i + 1][row];
     if (en || zh) result[key] = {...(en && {en}), ...(zh && {'zh-Hans': zh})};
@@ -73,25 +82,53 @@ function translations(columns: string[][], row: number) {
   return result;
 }
 
-function unpack(buffer: ArrayBuffer): Catalog {
-  const {root, integer, text, array, done} = reader(buffer);
-  root();
-  const version = integer();
-  if (version !== 1) invalid();
+function descriptions({text}: Reader) {
+  return {displayDescription: {en: text(), 'zh-Hans': text()}, manualDescription: {en: text(), 'zh-Hans': text()}};
+}
+
+function details(r: Reader) {
+  const {tuple, integer, text} = r;
+  return tuple(() => ({
+    issue: integer(), revision: integer(), url: text(), description: text(), discord: text(), qq: text(),
+    icon: text(), background: text(), accent: text(), displayDiscord: text(), displayQQ: text(),
+    ...descriptions(r),
+  }));
+}
+
+export type DetailRow = ReturnType<typeof details>;
+const digest = /^[0-9a-f]{64}$/;
+
+async function open(response: Response, hash?: string) {
+  if (!response.body) invalid();
+  let stream = response.body;
+  if (hash) {
+    const bytes = await readBytes(stream, 16 * 1024 * 1024);
+    const sha = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    if (Array.from(sha, byte => byte.toString(16).padStart(2, '0')).join('') !== hash) invalid();
+    stream = new Blob([bytes]).stream();
+  }
+  const r = reader(await readBytes(stream.pipeThrough(new DecompressionStream('deflate')), 16 * 1024 * 1024));
+  r.root();
+  if (r.integer() !== 2) invalid();
+  return r;
+}
+
+export async function readTransport(response: Response) {
+  const r = await open(response);
+  const {integer, text, array, tuple} = r;
   const updatedAt = new Date(integer()).toISOString();
   const types: Catalog['types'] = Object.create(null);
-  const ids = array(() => {
-    const labels = array(text);
-    const [id, en, zh] = labels;
-    if (labels.length !== 3 || Object.hasOwn(types, id)) invalid();
-    types[id] = {en, 'zh-Hans': zh};
+  const ids = array(() => tuple(() => {
+    const id = text();
+    if (Object.hasOwn(types, id)) invalid();
+    types[id] = {en: text(), 'zh-Hans': text()};
     return id;
-  });
+  }));
   const issues = array(integer);
   const revisions = array(integer);
-  const typeLists = array(() => array(() => ids[integer()]).filter(id => id !== undefined));
+  const typeLists = array(() => array(() => ids[integer()] ?? invalid()));
   const count = issues.length;
-  if (revisions.length !== count || typeLists.length !== count) invalid();
+  if (revisions.length !== count || typeLists.length !== count || new Set(issues).size !== count) invalid();
 
   function columns(width: number) {
     const values = array(text);
@@ -103,41 +140,44 @@ function unpack(buffer: ArrayBuffer): Catalog {
       return rows;
     });
   }
-  const [sources, urls, names, authors, descriptions, discords, qqs] = columns(7);
-  const [icons, backgrounds, accents, discordLinks, qqLinks] = columns(5);
-  const displayText = columns(6);
-  const manualText = columns(6);
-  if (!done()) invalid();
-
-  // Skip invalid sources only after all columns have been checked against the original row count.
-  const entries: Extension[] = [];
-  for (const [i, issue] of issues.entries()) {
+  const [sources, titles, authors] = columns(3);
+  const displayNames = columns(4);
+  const manualNames = columns(4);
+  const entries = issues.map((issue, i): Summary => {
     const source = sources[i];
-    if (source !== 'github' && source !== 'external') continue;
-    const display = {
-      ...translations(displayText, i),
-      ...(icons[i] && {icon: icons[i]}),
-      ...(backgrounds[i] && {background: backgrounds[i]}),
-      ...(accents[i] && {accent: accents[i]}),
-      ...(discordLinks[i] && {discord: discordLinks[i]}),
-      ...(qqLinks[i] && {qq: qqLinks[i]}),
+    if (!issue || !revisions[i] || (source !== 'github' && source !== 'external')) invalid();
+    return {
+      issue, revision: revisions[i], source, name: titles[i], author: authors[i] ?? '', types: typeLists[i],
+      display: names(displayNames, i), translations: names(manualNames, i),
     };
-    const manual = translations(manualText, i);
-    entries.push({
-      issue, revision: revisions[i], source, url: urls[i], name: names[i],
-      author: authors[i] ?? '', description: descriptions[i] ?? '', types: typeLists[i],
-      ...(discords[i] && {discord: discords[i]}),
-      ...(qqs[i] && {qq: qqs[i]}),
-      ...(Object.keys(display).length && {display}),
-      ...(Object.keys(manual).length && {translations: manual}),
-    });
-  }
-  if (count && !entries.length) invalid();
-  return {version, updatedAt, types, entries};
+  });
+
+  // Every project is covered exactly once. A stale or incomplete manifest must
+  // never leave a page waiting for a chunk that does not exist.
+  const newest = new Set([...issues].sort((a, b) => b - a).slice(0, 10));
+  const inline = array(() => details(r));
+  for (const row of inline) if (!newest.delete(row.issue)) invalid();
+  if (newest.size) invalid();
+  const chunks = new Map<number, string>();
+  const remaining = new Set(issues);
+  for (const row of inline) remaining.delete(row.issue);
+  array(() => tuple(() => {
+    const hash = text();
+    const group = array(integer);
+    if (!digest.test(hash) || !group.length || group.length > 100) invalid();
+    for (const issue of group) {
+      if (!remaining.delete(issue)) invalid();
+      chunks.set(issue, hash);
+    }
+  }));
+  const searchHash = text();
+  if (!r.done() || remaining.size || (chunks.size ? !digest.test(searchHash) : searchHash !== '')) invalid();
+  return {updatedAt, types, entries, inline, chunks, searchHash};
 }
 
-export async function readTransport(response: Response) {
-  if (!response.body) invalid();
-  const stream = response.body.pipeThrough(new DecompressionStream('deflate'));
-  return unpack(await readBytes(stream, 16 * 1024 * 1024));
+export async function readDetails(response: Response, hash: string, expected: number) {
+  const r = await open(response, hash);
+  const rows = r.array(() => details(r));
+  if (!r.done() || !rows.length || rows.length !== expected) invalid();
+  return rows;
 }

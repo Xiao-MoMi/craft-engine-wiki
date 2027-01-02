@@ -79,11 +79,14 @@ function release(key: string, resource: Resource) {
 
 export default function useMedia(entry: Extension, field: Field, enabled: boolean) {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  const path = enabled ? entry.display?.[field] : undefined;
+  // Always expose decoded images on the first render. Only a cache miss needs
+  // to wait for the viewport observer before starting a download.
+  const path = entry.display?.[field];
   const key = `${currentLocale}:${field}:${path}`;
   const subscribe = useCallback((notify: () => void) => {
-    if (!path) return () => {};
-    const resource = resources.get(key) ?? load(key, path, field, currentLocale);
+    const cached = resources.get(key);
+    if (!path || (!enabled && !cached?.asset)) return () => {};
+    const resource = cached ?? load(key, path, field, currentLocale);
     if (!resource.listeners.size && resource.asset) idleBytes -= resource.asset.size;
     // Opening details can recover an image that failed while the card was visible.
     if (resource.asset === null) retry(resource);
@@ -92,7 +95,7 @@ export default function useMedia(entry: Extension, field: Field, enabled: boolea
       resource.listeners.delete(notify);
       if (!resource.listeners.size) release(key, resource);
     };
-  }, [key, path, field, currentLocale]);
+  }, [key, path, field, currentLocale, enabled]);
 
   return useSyncExternalStore(subscribe, () => {
     const asset = resources.get(key)?.asset;

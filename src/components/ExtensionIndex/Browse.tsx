@@ -53,11 +53,12 @@ interface Props {
   title: string;
   catalog?: Catalog;
   refresh: React.ReactNode;
+  onStale: () => void;
   children: (entry: Extension) => React.ReactNode;
 }
 
-export default function Browse({title, catalog, children, refresh}: Props) {
-  const model = useDirectory(catalog);
+export default function Browse({title, catalog, children, refresh, onStale}: Props) {
+  const model = useDirectory(catalog, onStale);
   const {query, change, total, page, pageSize, activeCount} = model;
   const canReset = !!(activeCount || model.all || model.authorQuery || model.showAllAuthors);
   const mobile = useRef<HTMLDialogElement>(null);
@@ -70,11 +71,11 @@ export default function Browse({title, catalog, children, refresh}: Props) {
     panel.current?.focus({preventScroll: true});
     panel.current?.scrollIntoView({block: 'start', behavior: 'instant'});
   }
-  const pager = <Pagination page={page} pageSize={pageSize} total={total} onPage={navigate} />;
+  const pager = !model.searching && <Pagination page={page} pageSize={pageSize} total={total} onPage={navigate} />;
 
   return (
     <div className={filters.layout} ref={panel} tabIndex={-1}>
-      <div className={filters.results} aria-busy={!catalog}>
+      <div className={filters.results} aria-busy={!catalog || model.loading}>
         <div className={filters.header}>
           <div className={styles.titleGroup}>
             <h1>{title}</h1>
@@ -86,7 +87,7 @@ export default function Browse({title, catalog, children, refresh}: Props) {
           <label className={filters.search}>
             <FiSearch aria-hidden="true" />
             <input ref={searchInput} type="search" placeholder={search} aria-label={search}
-                   value={query} onChange={event => change({q: event.target.value})} />
+                   value={query} onFocus={model.prepareSearch} onChange={event => change({q: event.target.value})} />
           </label>
           <button type="button" className={filters.open} aria-haspopup="dialog"
                   disabled={!catalog} onClick={() => mobile.current?.showModal()}>
@@ -95,11 +96,18 @@ export default function Browse({title, catalog, children, refresh}: Props) {
           <Controls model={model} />
         </div>
         <ActiveFilters model={model} />
-        {!catalog || total ? (
-          <ul className={styles.list} data-view={model.gallery ? 'gallery' : 'list'} aria-hidden={!catalog}>
-            {catalog ? model.rows.map(entry => <li key={entry.issue}>{children(entry)}</li>) :
-              Array.from({length: pageSize}, (_, i) => (
-                <li key={i}>
+        {model.error ? (
+          <div role="alert" className={styles.notice}>
+            {translate({id: 'extensions.loadPageError', message: 'Couldn’t load these projects.'})}
+            <button type="button" onClick={model.retry}>
+              {translate({id: 'extensions.retryPage', message: 'Try again'})}
+            </button>
+          </div>
+        ) : !catalog || total || model.searching ? (
+          <ul className={styles.list} data-view={model.gallery ? 'gallery' : 'list'}>
+            {(catalog && !model.searching ? model.rows : Array<Extension | undefined>(pageSize).fill(undefined))
+              .map((entry, i) => entry ? <li key={entry.issue}>{children(entry)}</li> : (
+                <li key={'loading-' + i} aria-hidden="true">
                   <div className={styles.card} data-loading="">
                     <span className={styles.icon} />
                     <span className={styles.summary}>
@@ -134,7 +142,7 @@ export default function Browse({title, catalog, children, refresh}: Props) {
             </button>
           )}
         </div>
-        <FilterFields model={model} loading={!catalog} />
+        <FilterFields model={model} loading={!catalog || model.searching} />
       </aside>
       <dialog ref={mobile} className={filters.drawer} aria-label={filter}
               onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>

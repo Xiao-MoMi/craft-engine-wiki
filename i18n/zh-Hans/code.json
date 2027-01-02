@@ -15,6 +15,14 @@
     "message": "筛选",
     "description": "扩展类型多选筛选器"
   },
+  "extensions.loadPageError": {
+    "message": "未能加载这些项目",
+    "description": "社区扩展分页或搜索数据加载失败"
+  },
+  "extensions.retryPage": {
+    "message": "重新加载",
+    "description": "重试社区扩展分页或搜索请求"
+  },
   "extensions.noMatches": {
     "message": "没有符合条件的项目",
     "description": "没有匹配的项目"
