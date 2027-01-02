@@ -6,7 +6,8 @@ import {FaDiscord, FaGithub, FaQq} from 'react-icons/fa';
 import {FiArrowUpRight, FiCheck, FiCopy, FiEdit3, FiGlobe, FiTrash2} from 'react-icons/fi';
 import {communityFor, editLink, fetchCatalog, projectText, removalLink,
   type Catalog, type Extension} from './catalog';
-import useMedia from './useMedia';
+import useNearViewport from '../../utils/useNearViewport';
+import useMedia, {retryFailedMedia} from './useMedia';
 import Browse from './Browse';
 import {typeLabel} from './TypeIcon';
 import {ProjectCard, ProjectDetails} from './ProjectCard';
@@ -24,10 +25,10 @@ interface ProjectProps {
   label: (type: string) => string;
 }
 
-function useProject(entry: Extension) {
+function useProject(entry: Extension, loadMedia = true) {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  const icon = useMedia(entry, 'icon');
-  const background = useMedia(entry, 'background');
+  const icon = useMedia(entry, 'icon', loadMedia);
+  const background = useMedia(entry, 'background', loadMedia);
   return {
     ...projectText(entry, currentLocale),
     source: entry.source,
@@ -39,8 +40,9 @@ function useProject(entry: Extension) {
 }
 
 function ProjectRow({entry, label, onOpen}: ProjectProps & {onOpen: () => void}) {
-  const project = useProject(entry);
-  return <ProjectCard entry={project} label={label} onOpen={onOpen} />;
+  const [ref, near] = useNearViewport({once: false});
+  const project = useProject(entry, near);
+  return <ProjectCard ref={ref} entry={project} label={label} onOpen={onOpen} />;
 }
 
 type Destination = {kind: Extension['source'] | 'discord' | 'qq'; href: string};
@@ -208,6 +210,7 @@ function LocalizedIndex({locale}: {locale: string}) {
   const nextRefresh = useRef(0);
 
   const refresh = useCallback(async (manual = false) => {
+    if (manual) retryFailedMedia();
     if (pending.current || performance.now() < nextRefresh.current || (!manual && document.hidden)) return;
     const controller = new AbortController();
     pending.current = controller;
@@ -240,12 +243,14 @@ function LocalizedIndex({locale}: {locale: string}) {
     const timer = window.setInterval(update, refreshInterval);
     document.addEventListener('visibilitychange', update);
     window.addEventListener('online', update);
+    window.addEventListener('online', retryFailedMedia);
     return () => {
       pending.current?.abort();
       pending.current = null;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', update);
       window.removeEventListener('online', update);
+      window.removeEventListener('online', retryFailedMedia);
     };
   }, [refresh]);
 

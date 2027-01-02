@@ -39,7 +39,7 @@ export interface Extension extends Community {
 }
 
 function isMediaPath(path: unknown): path is string {
-  return typeof path === 'string' && /^media\/[a-f0-9]{64}\.webp$/.test(path);
+  return typeof path === 'string' && /^media\/[a-f0-9]{64}\.(?:webp|avif)$/.test(path);
 }
 
 function isQQInvite(value: string) {
@@ -239,7 +239,7 @@ async function loadStatic<T>(path: string, locale: string, signal: AbortSignal, 
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       redirect: 'error',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(4000)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(path === 'index.bjson' ? 4000 : 12000)]),
     });
     if (!response.ok) throw new Error('Extension data unavailable');
     return decode(response);
@@ -267,14 +267,18 @@ export function validImageDimensions(field: 'icon' | 'background', width: number
     : width >= 700 && width <= 2800 && height >= 200 && height <= 800 && width >= 3 * height && width <= 4 * height;
 }
 
-async function readMedia(response: Response, field: 'icon' | 'background') {
+async function readMedia(response: Response, field: 'icon' | 'background', avif: boolean) {
   if (!response.body) throw new Error('Missing extension image');
   const bytes = await readBytes(response.body, (field === 'icon' ? 1 : 2) * 1024 * 1024);
   const header = new DataView(bytes);
-  if (bytes.byteLength < 12 || header.getUint32(0) !== 0x52494646 || header.getUint32(8) !== 0x57454250) {
-    throw new Error('Expected a WebP image');
+  // Match the published format even if the mirror serves application/octet-stream.
+  const valid = bytes.byteLength >= 12 && (avif
+    ? header.getUint32(4) === 0x66747970 && header.getUint32(8) === 0x61766966 // ftypavif
+    : header.getUint32(0) === 0x52494646 && header.getUint32(8) === 0x57454250); // RIFF…WEBP
+  if (!valid) {
+    throw new Error('Invalid extension image format');
   }
-  const url = URL.createObjectURL(new Blob([bytes], {type: 'image/webp'}));
+  const url = URL.createObjectURL(new Blob([bytes], {type: avif ? 'image/avif' : 'image/webp'}));
   try {
     const image = new Image();
     image.src = url;
@@ -290,5 +294,5 @@ async function readMedia(response: Response, field: 'icon' | 'background') {
 
 export async function fetchMedia(path: string, field: 'icon' | 'background', signal: AbortSignal, locale: string) {
   if (!isMediaPath(path)) throw new Error('Invalid extension image');
-  return loadStatic(path, locale, signal, response => readMedia(response, field));
+  return loadStatic(path, locale, signal, response => readMedia(response, field, path.endsWith('.avif')));
 }

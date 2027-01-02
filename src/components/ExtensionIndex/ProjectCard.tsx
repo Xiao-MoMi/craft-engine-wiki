@@ -143,13 +143,16 @@ export function ProjectDetails({entry, label, onClose, children}: ProjectProps &
   );
 }
 
-export function ProjectCard({entry, label, onOpen}: ProjectProps & {onOpen: () => void}) {
+export function ProjectCard({entry, label, onOpen, ref}: ProjectProps & {
+  onOpen: () => void;
+  ref?: React.Ref<HTMLButtonElement>;
+}) {
   const {background, name, description, author} = entry;
   const style = {'--project-accent': entry.accent} as React.CSSProperties;
   const github = entry.source === 'github';
   const source = github ? 'GitHub' : translate({id: 'extensions.external', message: 'Third-party'});
   return (
-    <button type="button" className={styles.card} aria-haspopup="dialog" style={style}
+    <button ref={ref} type="button" className={styles.card} aria-haspopup="dialog" style={style}
             data-art={background !== null || undefined} onClick={onOpen}>
       <Background src={background} />
       <ProjectIcon src={entry.icon} />
