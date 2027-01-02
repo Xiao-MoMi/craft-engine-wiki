@@ -631,32 +631,6 @@ html:has(.directory dialog[open]) {
   min-width: 0;
 }
 
-.editFields {
-  font-size: 0.875rem;
-}
-
-.editFields summary {
-  color: var(--active);
-  cursor: pointer;
-}
-
-.editFields label {
-  display: grid;
-  gap: 0.3rem;
-  margin-top: 0.6rem;
-}
-
-.editFields textarea {
-  width: 100%;
-  padding: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--control);
-  color: inherit;
-  font: inherit;
-  resize: vertical;
-}
-
 .panel h2 {
   margin: 0;
   font-size: 1.18rem;
@@ -748,7 +722,7 @@ html:has(.directory dialog[open]) {
 }
 
 .panel .actions > button.primary,
-.panel .confirmActions > a.primary {
+.panel .confirmActions > :is(a, button).primary {
   border-color: transparent;
   color: var(--active);
   background-color: var(--soft);
@@ -756,7 +730,7 @@ html:has(.directory dialog[open]) {
 }
 
 .panel .actions > button.primary:hover,
-.panel .confirmActions > a.primary:hover {
+.panel .confirmActions > :is(a, button:enabled).primary:hover {
   border-color: rgba(var(--ifm-color-primary-rgb), 0.32);
   background-color: rgba(var(--ifm-color-primary-rgb), 0.21);
 }
@@ -809,7 +783,7 @@ html:has(.directory dialog[open]) {
     order: -1;
   }
 
-  .panel .actions > a {
+  .panel .actions > :is(a, button:not(.primary)) {
     flex: 1;
   }
 

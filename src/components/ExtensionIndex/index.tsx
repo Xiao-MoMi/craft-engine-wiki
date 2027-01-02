@@ -5,11 +5,12 @@ import {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {FaDiscord, FaGithub, FaQq} from 'react-icons/fa';
 import {FiArrowUpRight, FiCheck, FiCopy, FiEdit3, FiGlobe, FiTrash2} from 'react-icons/fi';
-import {catalogUrl, communityFor, editLink, fetchCatalog, projectText, removalLink,
+import {catalogUrl, communityFor, fetchCatalog, projectText, removalLink,
   type Catalog, type Extension} from './catalog';
 import useNearViewport from '../../utils/useNearViewport';
 import useMedia, {retryFailedMedia} from './useMedia';
 import Browse from './Browse';
+import ListingEditor from './ListingEditor';
 import {typeLabel} from './TypeIcon';
 import {ProjectCard, ProjectDetails} from './ProjectCard';
 import {crossStroke, drawRefresh, failureDuration, finishDuration, refreshTurn} from './refreshMotion';
@@ -131,9 +132,8 @@ function ExternalNotice({destination, onClose}: {destination: Destination; onClo
   );
 }
 
-function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) {
+function Details({entry, label, onEdit, onClose}: ProjectProps & {onEdit: () => void; onClose: () => void}) {
   const project = useProject(entry);
-  const {href, omitted} = editLink(entry);
   const [destination, setDestination] = useState<Destination | null>(null);
   const github = entry.source === 'github';
   const Source = github ? FaGithub : FiGlobe;
@@ -142,24 +142,10 @@ function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) 
     <>
       <ProjectDetails entry={project} label={label} onClose={onClose}>
         <CommunityLinks key={entry.qq ?? entry.display?.qq} entry={entry} onVisit={setDestination} />
-        {omitted.length > 0 && (
-          <details className={styles.editFields}>
-            <summary>{translate({
-              id: 'extensions.longForm',
-              message: 'Copy these fields into the edit form',
-            })}</summary>
-            {omitted.map(([label, value]) => (
-              <label key={label}>
-                {label}
-                <textarea readOnly rows={3} value={value} onFocus={event => event.currentTarget.select()} />
-              </label>
-            ))}
-          </details>
-        )}
         <div className={styles.actions}>
-          <a href={href} target="_blank" rel="noopener noreferrer">
+          <button type="button" aria-haspopup="dialog" onClick={onEdit}>
             <FiEdit3 aria-hidden="true" />{translate({id: 'extensions.edit', message: 'Edit'})}
-          </a>
+          </button>
           <a className={styles.remove} href={removalLink(entry)} target="_blank" rel="noopener noreferrer">
             <FiTrash2 aria-hidden="true" />{translate({id: 'extensions.remove', message: 'Delete'})}
           </a>
@@ -176,12 +162,11 @@ function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) 
   );
 }
 
-function Directory({catalog, title, refresh, onStale}: {
+function Directory({catalog, title, refresh, onStale, label, onEdit}: {
   catalog?: Catalog; title: string; refresh: React.ReactNode; onStale: () => void;
+  label: ProjectProps['label']; onEdit: (entry: Extension) => void;
 }) {
-  const {i18n: {currentLocale}} = useDocusaurusContext();
   const [active, setActive] = useState<{entry: Extension; catalog?: Catalog} | null>(null);
-  const label = (key: string) => typeLabel(key, catalog?.types ?? {}, currentLocale);
 
   return (
     <>
@@ -190,7 +175,9 @@ function Directory({catalog, title, refresh, onStale}: {
           <ProjectRow entry={entry} label={label} onOpen={() => setActive({entry, catalog})} />
         )}
       </Browse>
-      {active && active.catalog === catalog && <Details entry={active.entry} label={label} onClose={() => setActive(null)} />}
+      {active && active.catalog === catalog && (
+        <Details entry={active.entry} label={label} onEdit={() => onEdit(active.entry)} onClose={() => setActive(null)} />
+      )}
     </>
   );
 }
@@ -210,6 +197,8 @@ export default function ExtensionIndex() {
 function LocalizedIndex({locale}: {locale: string}) {
   const {metadata} = useDoc();
   const [catalog, setCatalog] = useState(() => cachedCatalogs.get(locale));
+  const [editing, setEditing] = useState<Extension | null>(null);
+  const labelType = (key: string) => typeLabel(key, catalog?.types ?? {}, locale);
   const [status, setStatus] = useState<'idle' | 'loading' | 'updated' | 'failed'>(catalog ? 'idle' : 'loading');
   const [feedback, setFeedback] = useState<'idle' | 'spinning' | 'error'>('idle');
   const animating = feedback !== 'idle';
@@ -346,7 +335,13 @@ function LocalizedIndex({locale}: {locale: string}) {
             <p>{translate({id: 'extensions.unsupported', message: 'Please update your browser to view extensions.'})}</p>
           )}
         </div>
-      ) : <Directory catalog={catalog} title={metadata.title} refresh={control} onStale={refresh} />}
+      ) : (
+        <Directory catalog={catalog} title={metadata.title} refresh={control} onStale={refresh}
+                   label={labelType} onEdit={setEditing} />
+      )}
+      {editing && catalog && (
+        <ListingEditor entry={editing} catalog={catalog} label={labelType} onClose={() => setEditing(null)} />
+      )}
     </div>
   );
 }
