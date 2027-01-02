@@ -29,6 +29,22 @@ async function imageType(file: File) {
   }
 }
 
+async function hasAnimation(blob: Blob) {
+  if (blob.type === 'image/webp') {
+    const header = new DataView(await blob.slice(0, 21).arrayBuffer());
+    return header.getUint32(12) === 0x56503858 && (header.getUint8(20) & 2) !== 0; // VP8X
+  }
+  if (blob.type === 'image/png') {
+    const png = new DataView(await blob.arrayBuffer());
+    for (let offset = 8; offset + 12 <= png.byteLength; offset += png.getUint32(offset) + 12) {
+      const tag = png.getUint32(offset + 4);
+      if (tag === 0x6163544c) return true; // acTL
+      if (tag === 0x49444154) break; // IDAT
+    }
+  }
+  return false;
+}
+
 export async function readPreviewFile(file: File, field: ImageField): Promise<PreviewFile> {
   const limit = field === 'icon' ? 5 : 10;
   if (file.size > limit * 1024 * 1024) {
@@ -43,9 +59,18 @@ export async function readPreviewFile(file: File, field: ImageField): Promise<Pr
   try {
     const type = await imageType(file);
     if (!type) throw new Error('Invalid image format');
-    url = URL.createObjectURL(file.slice(0, file.size, type));
+    const blob = file.slice(0, file.size, type);
+    url = URL.createObjectURL(blob);
     image.src = url;
     await image.decode();
+    const {naturalWidth: width, naturalHeight: height} = image;
+    if (validImageDimensions(field, width, height) && await hasAnimation(blob)) {
+      const canvas = new OffscreenCanvas(width, height);
+      canvas.getContext('2d')!.drawImage(image, 0, 0);
+      const frame = await canvas.convertToBlob();
+      URL.revokeObjectURL(url);
+      url = URL.createObjectURL(frame);
+    }
   } catch {
     if (url) URL.revokeObjectURL(url);
     throw new Error(translate({

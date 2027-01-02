@@ -169,7 +169,7 @@ article:has(.directory) :global(.theme-doc-footer) {
 }
 
 .icon[data-default] {
-  background: url('./default-icon.webp') center / contain no-repeat;
+  background: url('./default-icon.avif') center / contain no-repeat;
   border-radius: 0;
 }
 

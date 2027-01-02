@@ -1,12 +1,14 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
+import Head from '@docusaurus/Head';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {FaDiscord, FaGithub, FaQq} from 'react-icons/fa';
 import {FiArrowUpRight, FiCheck, FiCopy, FiEdit3, FiGlobe, FiTrash2} from 'react-icons/fi';
-import {communityFor, editLink, fetchCatalog, projectText, removalLink,
+import {catalogUrl, communityFor, editLink, fetchCatalog, projectText, removalLink,
   type Catalog, type Extension} from './catalog';
-import useMedia from './useMedia';
+import useNearViewport from '../../utils/useNearViewport';
+import useMedia, {retryFailedMedia} from './useMedia';
 import Browse from './Browse';
 import {typeLabel} from './TypeIcon';
 import {ProjectCard, ProjectDetails} from './ProjectCard';
@@ -24,10 +26,10 @@ interface ProjectProps {
   label: (type: string) => string;
 }
 
-function useProject(entry: Extension) {
+function useProject(entry: Extension, loadMedia = true) {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  const icon = useMedia(entry, 'icon');
-  const background = useMedia(entry, 'background');
+  const icon = useMedia(entry, 'icon', loadMedia);
+  const background = useMedia(entry, 'background', loadMedia);
   return {
     ...projectText(entry, currentLocale),
     source: entry.source,
@@ -39,8 +41,9 @@ function useProject(entry: Extension) {
 }
 
 function ProjectRow({entry, label, onOpen}: ProjectProps & {onOpen: () => void}) {
-  const project = useProject(entry);
-  return <ProjectCard entry={project} label={label} onOpen={onOpen} />;
+  const [ref, near] = useNearViewport({once: false});
+  const project = useProject(entry, near);
+  return <ProjectCard ref={ref} entry={project} label={label} onOpen={onOpen} />;
 }
 
 type Destination = {kind: Extension['source'] | 'discord' | 'qq'; href: string};
@@ -173,27 +176,35 @@ function Details({entry, label, onClose}: ProjectProps & {onClose: () => void}) 
   );
 }
 
-function Directory({catalog, title, refresh}: {catalog?: Catalog; title: string; refresh: React.ReactNode}) {
+function Directory({catalog, title, refresh, onStale}: {
+  catalog?: Catalog; title: string; refresh: React.ReactNode; onStale: () => void;
+}) {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  const [activeIssue, setActiveIssue] = useState<number | null>(null);
-  const active = activeIssue === null ? null : catalog?.entries.find(entry => entry.issue === activeIssue);
+  const [active, setActive] = useState<{entry: Extension; catalog?: Catalog} | null>(null);
   const label = (key: string) => typeLabel(key, catalog?.types ?? {}, currentLocale);
 
   return (
     <>
-      <Browse catalog={catalog} title={title} refresh={refresh}>
+      <Browse catalog={catalog} title={title} refresh={refresh} onStale={onStale}>
         {entry => (
-          <ProjectRow entry={entry} label={label} onOpen={() => setActiveIssue(entry.issue)} />
+          <ProjectRow entry={entry} label={label} onOpen={() => setActive({entry, catalog})} />
         )}
       </Browse>
-      {active && <Details entry={active} label={label} onClose={() => setActiveIssue(null)} />}
+      {active && active.catalog === catalog && <Details entry={active.entry} label={label} onClose={() => setActive(null)} />}
     </>
   );
 }
 
 export default function ExtensionIndex() {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  return <LocalizedIndex key={currentLocale} locale={currentLocale} />;
+  return (
+    <>
+      <Head>
+        <link rel="preload" as="fetch" href={catalogUrl(currentLocale)} crossOrigin="anonymous" referrerPolicy="no-referrer" />
+      </Head>
+      <LocalizedIndex key={currentLocale} locale={currentLocale} />
+    </>
+  );
 }
 
 function LocalizedIndex({locale}: {locale: string}) {
@@ -208,6 +219,7 @@ function LocalizedIndex({locale}: {locale: string}) {
   const nextRefresh = useRef(0);
 
   const refresh = useCallback(async (manual = false) => {
+    if (manual) retryFailedMedia();
     if (pending.current || performance.now() < nextRefresh.current || (!manual && document.hidden)) return;
     const controller = new AbortController();
     pending.current = controller;
@@ -240,12 +252,14 @@ function LocalizedIndex({locale}: {locale: string}) {
     const timer = window.setInterval(update, refreshInterval);
     document.addEventListener('visibilitychange', update);
     window.addEventListener('online', update);
+    window.addEventListener('online', retryFailedMedia);
     return () => {
       pending.current?.abort();
       pending.current = null;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', update);
       window.removeEventListener('online', update);
+      window.removeEventListener('online', retryFailedMedia);
     };
   }, [refresh]);
 
@@ -332,7 +346,7 @@ function LocalizedIndex({locale}: {locale: string}) {
             <p>{translate({id: 'extensions.unsupported', message: 'Please update your browser to view extensions.'})}</p>
           )}
         </div>
-      ) : <Directory catalog={catalog} title={metadata.title} refresh={control} />}
+      ) : <Directory catalog={catalog} title={metadata.title} refresh={control} onStale={refresh} />}
     </div>
   );
 }
