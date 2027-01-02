@@ -130,7 +130,8 @@ export function removalLink(entry: Extension) {
   return `${issueUrl}?${query}`;
 }
 
-const limits = {name: 120, author: 100, description: 500};
+export const textFields = ['name', 'author', 'description'] as const;
+export const limits = {name: 120, author: 100, description: 500};
 const graphemes = typeof Intl.Segmenter === 'function'
   ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : undefined;
 
@@ -140,6 +141,13 @@ function cleanText(value: unknown, max = Infinity) {
 }
 
 const wide = /[\p{Ideographic}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Emoji_Presentation}\u3000-\u303f\uff01-\uff60\uffe0-\uffe6\ufe0f\u20e3]/u;
+
+export function textWidth(value: string) {
+  if (!graphemes) return;
+  let width = 0;
+  for (const {segment} of graphemes.segment(value.trim())) width += wide.test(segment) ? 2 : 1;
+  return width;
+}
 
 function listingText(value: unknown, max: number) {
   const text = cleanText(value);
@@ -159,7 +167,7 @@ function listingText(value: unknown, max: number) {
 
 function cleanTranslations(fields?: Translations) {
   const result: Translations = {};
-  for (const key of ['name', 'author', 'description'] as const) {
+  for (const key of textFields) {
     const field = fields?.[key];
     if (!field) continue;
     const en = listingText(field.en, limits[key]);
@@ -190,12 +198,52 @@ function projectKey({source, url}: Extension) {
   if (source !== 'external') return;
   try {
     const parsed = new URL(url);
-    if (parsed.href !== url || parsed.username || parsed.password || /(^|\.)github\.com\.?$/i.test(parsed.hostname)) return;
+    if (parsed.href !== url || parsed.username || parsed.password || /(^|\.)github\.com\.*$/i.test(parsed.hostname)) return;
     parsed.pathname = parsed.pathname.replace(/\/+$/, '');
     return parsed.href;
   } catch {
     return;
   }
+}
+
+// Issue forms replace the full listing. Keep the original revision and never
+// turn repository display values into manual overrides.
+export function prepareEdit(entry: Extension, draft: Extension) {
+  const invalid = new Set<string>();
+  const manual = cleanTranslations(draft.translations);
+  const {discord, qq} = cleanCommunity(draft);
+  const next: Extension = {
+    ...entry, types: draft.types, discord, qq,
+    translations: Object.keys(manual).length ? manual : undefined,
+  };
+  for (const field of ['discord', 'qq'] as const) {
+    if (draft[field]?.trim() && !next[field]) invalid.add(field);
+    if (!entry[field] && next[field] === entry.display?.[field]) next[field] = undefined;
+  }
+  if (entry.source === 'external') {
+    const url = cleanText(draft.url.trim(), 2048);
+    if (/^https:\/\/[^/\\\s]/i.test(url) && !url.includes('\\') && URL.canParse(url)) {
+      next.url = new URL(url).href;
+      if (!projectKey(next)) invalid.add('url');
+    } else {
+      invalid.add('url');
+    }
+  }
+  for (const field of textFields) {
+    const value = draft[field].trim();
+    next[field] = value;
+    if (listingText(value, limits[field]) !== value || /^(?:### |_No response_$|\*No response\*$)/.test(value)) {
+      invalid.add(field);
+    }
+    for (const language of ['zh-Hans', 'en'] as const) {
+      if ((draft.translations?.[field]?.[language]?.trim() || '') !== (manual[field]?.[language] || '')) {
+        invalid.add(field + '.' + language);
+      }
+    }
+  }
+  if (!next.name) invalid.add('name');
+  if (entry.source === 'github' && !next.author) next.author = new URL(entry.url).pathname.split('/')[1];
+  return {next, invalid};
 }
 
 // The manifest is enough for facets and sorting. A card only receives a URL

@@ -13,7 +13,7 @@ type Project = Pick<Extension, 'name' | 'author' | 'description' | 'source' | 't
   background: string | null | undefined;
 };
 
-function ProjectIcon({src}: {src: Project['icon']}) {
+export function ProjectIcon({src}: {src: Project['icon']}) {
   if (src === null) return <span className={styles.icon} data-default="" aria-hidden="true" />;
   return (
     <span className={styles.icon} data-pending={!src || undefined} aria-hidden="true">

@@ -1,0 +1,508 @@
+/* Only the front dialog should tint the directory. */
+dialog:has(+ .editor[open])::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.editor[open] {
+  --removed: #a12d3f;
+  --added: #126942;
+  --height: min(92dvh, 54rem);
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: var(--height);
+  overflow: hidden;
+}
+
+.editor[data-review] {
+  width: min(46rem, calc(100vw - 2rem));
+}
+
+:global([data-theme='dark']) .editor {
+  --removed: #ff9fa7;
+  --added: #80deb2;
+}
+
+.editor .panel {
+  --inset: 1.35rem;
+  max-height: calc(var(--height) - 2px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0;
+}
+
+.editor .header {
+  padding: 1.08rem var(--inset) 1rem;
+  gap: 0.75rem;
+}
+
+.editor .header > span {
+  width: 2.62rem;
+  height: 2.62rem;
+}
+
+.editor .header > button {
+  align-self: center;
+  margin: 0 -0.32rem 0 0;
+}
+
+.editor h2:focus {
+  outline: none;
+}
+
+.editor small,
+.source,
+.locale,
+.empty {
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.4;
+  font-size: 0.8rem;
+}
+
+.editor h2 small {
+  margin-inline-start: 0.6rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.source,
+.languages,
+.languages button,
+.caption,
+.caption button,
+.types,
+.types button,
+.tags,
+.tags > span,
+.side,
+.field > button,
+.footer,
+.footer > :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.source {
+  margin-top: 0.23rem;
+  font-size: 0.84rem;
+}
+
+.source bdi {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.body,
+.pair,
+.field,
+.shared,
+.omitted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.88rem;
+  align-content: start;
+  align-items: start;
+}
+
+.body {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+  padding: 0 var(--inset) 1.12rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  scrollbar-width: thin;
+}
+
+.languages {
+  border-bottom: 1px solid var(--line);
+  gap: 1.2rem;
+}
+
+.languages button {
+  position: relative;
+  justify-content: center;
+  font-weight: 550;
+  color: var(--muted);
+  padding: 0.5rem 0.24rem 0.62rem;
+  border-radius: 4px;
+}
+
+.languages button[aria-pressed='true'],
+.languages button:hover,
+.field > button {
+  color: var(--active);
+}
+
+.languages button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+}
+
+.dot,
+.languages .error {
+  position: absolute;
+  top: 0.45rem;
+  right: -0.76rem;
+  font-size: 0.82rem;
+}
+
+.dot {
+  right: -0.26rem;
+  width: 0.36rem;
+  height: 0.36rem;
+  border-radius: 50%;
+  background: var(--active);
+}
+
+.field,
+.shared {
+  gap: 0.35rem;
+}
+
+.caption {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.caption > svg {
+  color: var(--muted);
+}
+
+.caption small {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.66rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.field :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.field :is(input, textarea):hover {
+  border-color: var(--ifm-color-emphasis-500);
+}
+
+.field :is(input, textarea):focus {
+  outline: none;
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px var(--soft);
+}
+
+.editor .field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.editor .field [aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+.editor .error {
+  color: var(--danger);
+}
+
+.shared {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  gap: 0.5rem;
+}
+
+.types,
+.tags {
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.types button {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 7px;
+  padding: 0.36rem 0.7rem;
+  font-size: 0.86rem;
+  font-weight: 550;
+}
+
+.types button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--active) 30%, transparent);
+  background: var(--soft);
+  color: var(--active);
+}
+
+.types button:hover {
+  border-color: var(--active);
+  color: var(--active);
+}
+
+.review {
+  border-top: 1px solid var(--line);
+  padding-block: 0;
+  gap: 0;
+}
+
+.change {
+  padding-block: 0.86rem 1rem;
+}
+
+.change + .change {
+  border-top: 1px solid var(--line);
+}
+
+.locale {
+  border-inline-start: 1px solid var(--ifm-color-emphasis-300);
+  margin-inline-start: 0.22rem;
+  padding-inline-start: 0.58rem;
+  line-height: 1.1;
+}
+
+.caption button {
+  margin-inline-start: auto;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 0.25rem 0.36rem;
+}
+
+.caption button:hover {
+  background: var(--soft);
+  color: var(--active);
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
+  margin-top: 0.45rem;
+  line-height: 1.6;
+}
+
+.before {
+  --tone: var(--removed);
+}
+
+.after {
+  --tone: var(--added);
+}
+
+.comparison [data-empty] {
+  --tone: var(--muted);
+}
+
+.before,
+.after {
+  padding: 0.64rem 0.78rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 6%, var(--panel));
+}
+
+.side {
+  width: fit-content;
+  color: var(--tone);
+  font-size: 0.76rem;
+  font-weight: 600;
+  gap: 0.27rem;
+  margin-bottom: 0.26rem;
+}
+
+.side svg,
+.tags [data-changed] svg {
+  stroke-width: 2.5;
+}
+
+.arrow {
+  color: var(--muted);
+  place-self: center;
+}
+
+.comparison [dir='auto'] {
+  white-space: pre-wrap;
+}
+
+.comparison :is(del, ins),
+.tags > [data-changed] {
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--tone);
+  font-weight: 550;
+  border-radius: 3px;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.tags > span {
+  padding: 0.14rem 0.4rem;
+  gap: 0.28rem;
+  background: var(--control);
+  color: var(--muted);
+  font-size: 0.83rem;
+  border-radius: 5px;
+}
+
+.omitted {
+  margin-top: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 9px;
+  padding: 0.82rem;
+  background: var(--control);
+}
+
+.field > button {
+  justify-self: start;
+}
+
+.footer {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding: 0.9rem var(--inset);
+  gap: 0.6rem;
+}
+
+.editor:not([data-review]) .footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.footer small {
+  margin-inline-end: auto;
+}
+
+.footer > :is(button, a) {
+  justify-content: center;
+  padding: 0.56rem 0.9rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  line-height: 1.4;
+  font-weight: 550;
+  font-size: 0.89rem;
+  text-decoration: none;
+}
+
+.footer button:enabled:hover {
+  background: var(--control);
+}
+
+.footer .primary {
+  color: var(--panel);
+  background: var(--active);
+  border-color: transparent;
+}
+
+.footer .primary:is(a, :enabled):hover {
+  background: color-mix(in srgb, var(--active) 89%, var(--ifm-font-color-base));
+  color: var(--panel);
+  text-decoration: none;
+}
+
+.footer button:disabled {
+  color: var(--muted);
+  background: var(--control);
+  cursor: default;
+}
+
+@media (min-width: 560px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .editor[open] {
+    max-width: none;
+    width: calc(100% - 1.25rem);
+    --height: calc(100dvh - 2rem);
+  }
+
+  .editor .panel {
+    --inset: 1rem;
+  }
+
+  .field :is(input, textarea) {
+    font-size: 1rem;
+  }
+
+  .languages {
+    justify-content: space-around;
+    gap: 0.5rem;
+  }
+
+  .change {
+    padding-block: 0.56rem 0.76rem;
+  }
+
+  .comparison {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    margin-top: 0.24rem;
+  }
+
+  .before,
+  .after {
+    padding: 0.46rem 0.66rem;
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  .caption button {
+    min-height: 2rem;
+  }
+
+  .footer {
+    gap: 0.48rem;
+    padding-block: 0.78rem;
+  }
+
+  .footer > :is(button, a) {
+    padding-inline: 0.68rem;
+    min-height: 2.6rem;
+  }
+
+  .editor[data-review] .footer {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: stretch;
+  }
+
+  .editor[data-review] .footer small {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 369px) {
+  .editor .panel {
+    --inset: 0.78rem;
+  }
+
+  .editor .header h2 {
+    font-size: 1.05rem;
+  }
+
+  .footer > :is(button, a) {
+    padding-inline: 0.54rem;
+  }
+
+  .footer button svg {
+    display: none;
+  }
+}
