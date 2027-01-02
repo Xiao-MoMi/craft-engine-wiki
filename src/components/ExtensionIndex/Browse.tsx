@@ -1,4 +1,4 @@
-import React, {useRef} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {translate} from '@docusaurus/Translate';
 import {FiGrid, FiList, FiRotateCcw, FiSearch, FiSliders, FiX} from 'react-icons/fi';
 import {TbArrowsSort} from 'react-icons/tb';
@@ -63,9 +63,27 @@ export default function Browse({title, catalog, children, refresh, onStale}: Pro
   const canReset = !!(activeCount || model.all || model.authorQuery || model.showAllAuthors);
   const mobile = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
+  const committedQuery = useRef(query);
   const panel = useRef<HTMLDivElement>(null);
   const search = translate({id: 'extensions.search', message: 'Search projects…'});
   const filter = translate({id: 'extensions.filter', message: 'Filters'});
+
+  // The router updates asynchronously. Let the browser own the live text so
+  // rendering the previous query can't interrupt an IME composition.
+  useEffect(() => {
+    committedQuery.current = query;
+    const input = searchInput.current;
+    if (input && !composing.current && input.value !== query) input.value = query;
+  }, [query]);
+
+  function commitSearch(q: string) {
+    // A final input event can follow compositionend before the route updates.
+    if (q === committedQuery.current) return;
+    committedQuery.current = q;
+    change({q});
+  }
+
   function navigate(next: number) {
     change({page: next === 1 ? '' : String(next)}, true);
     panel.current?.focus({preventScroll: true});
@@ -87,7 +105,17 @@ export default function Browse({title, catalog, children, refresh, onStale}: Pro
           <label className={filters.search}>
             <FiSearch aria-hidden="true" />
             <input ref={searchInput} type="search" placeholder={search} aria-label={search}
-                   value={query} onFocus={model.prepareSearch} onChange={event => change({q: event.target.value})} />
+                   defaultValue={query} onFocus={model.prepareSearch}
+                   onCompositionStart={() => { composing.current = true; }}
+                   onCompositionEnd={event => {
+                     composing.current = false;
+                     commitSearch(event.currentTarget.value);
+                   }}
+                   onInput={event => {
+                     if (!composing.current && !(event.nativeEvent as InputEvent).isComposing) {
+                       commitSearch(event.currentTarget.value);
+                     }
+                   }} />
           </label>
           <button type="button" className={filters.open} aria-haspopup="dialog"
                   disabled={!catalog} onClick={() => mobile.current?.showModal()}>
